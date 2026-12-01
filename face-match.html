@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#c9e4f7">
+<meta name="description" content="本地运行的人脸相似度工具：多人图库搜索与两张照片核对。照片仅在浏览器内处理。">
+<title>作业 03 · 镜像 · 人脸相似度实验室</title>
+<style>
+:root{font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#172321;background:#f5f6f4;--ink:#172321;--muted:#6b7773;--line:#dfe5e1;--green:#1c684e;--soft:#eaf3ee;--card:#fff;--shadow:0 18px 46px rgba(30,55,45,.07)}
+*{box-sizing:border-box}body{margin:0;min-width:320px}button,input{font:inherit}button{cursor:pointer}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}
+.topbar{height:76px;display:flex;align-items:center;border-bottom:1px solid #e4e9e5}.bar{display:flex;align-items:center;justify-content:space-between;width:100%}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.04em}.mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--green);color:white}.mark svg{width:19px}.status{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:99px;background:white;color:#45534e;font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:#c5a056}.status.ready .dot{background:#54a97a}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:28px;padding:47px 0 27px}.eyebrow{color:var(--green);font-size:11px;font-weight:750;letter-spacing:.15em}.eyebrow:before{content:"";display:inline-block;width:19px;height:1px;margin:0 9px 3px 0;background:var(--green)}h1{margin:14px 0 11px;font-size:clamp(36px,5vw,58px);line-height:1.08;letter-spacing:-.065em;font-weight:680}h1 span{color:var(--green)}.hero p{max-width:630px;margin:0;color:var(--muted);font-size:14px;line-height:1.8}.hero-note{width:245px;padding:17px;border:1px solid var(--line);border-radius:15px;background:#ffffff90}.hero-note b{display:block;margin-bottom:6px;font-size:12px}.hero-note span{color:var(--muted);font-size:10px;line-height:1.6}
+.pills{display:flex;flex-wrap:wrap;gap:9px;padding-bottom:23px}.pill{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:8px;background:#eaf0eb;color:#40544b;font-size:10px}.pill svg{width:13px;height:13px}
+.modebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;padding:7px;border:1px solid var(--line);border-radius:13px;background:#ecefeb}.tabs{display:flex;gap:5px}.tab{padding:11px 16px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;font-weight:650}.tab.active{background:white;color:var(--ink);box-shadow:0 2px 8px #1c302714}.hint{padding-right:10px;color:#7a8580;font-size:10px}.panel{display:none}.panel.active{display:block}
+.card{border:1px solid var(--line);border-radius:17px;background:var(--card);box-shadow:var(--shadow)}.grid{display:grid;grid-template-columns:.86fr 1.14fr;gap:15px}.section{padding:21px}.head{display:flex;justify-content:space-between;gap:12px;margin-bottom:16px}.kicker{color:#84908b;font-size:10px;font-weight:750;letter-spacing:.12em}.head h2{margin:5px 0 0;font-size:17px;letter-spacing:-.03em}.head p{margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.6}.count{white-space:nowrap;color:var(--muted);font-size:10px}
+.drop{position:relative;min-height:175px;display:flex;align-items:center;justify-content:center;padding:16px;border:1px dashed #bdcbc2;border-radius:13px;background:#f8faf8;text-align:center;transition:.18s}.drop:hover{border-color:var(--green);background:#f2f8f4}.drop.has{padding:8px;border-style:solid}.upload{display:grid;justify-items:center;gap:8px}.icon{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:var(--soft);color:var(--green)}.icon svg{width:19px}.utitle{font-size:11px;font-weight:700}.usub{max-width:230px;color:#87928d;font-size:9px;line-height:1.5}.action{color:var(--green);font-size:10px;font-weight:700}.hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.preview{display:block;width:100%;height:158px;object-fit:contain;border-radius:9px;background:#edf0ee}.badge{position:absolute;left:16px;bottom:15px;max-width:70%;overflow:hidden;padding:6px 9px;border-radius:7px;background:#13201bc2;color:white;font-size:9px;text-overflow:ellipsis;white-space:nowrap}.remove{position:absolute;right:15px;top:15px;width:27px;height:27px;border:0;border-radius:50%;background:#13201bb8;color:white;font-size:17px;line-height:20px}.privacy{display:flex;gap:8px;margin-top:12px;color:#7e8984;font-size:9px;line-height:1.6}.privacy svg{flex:none;width:13px;height:13px;color:var(--green)}
+.gallery-drop{display:grid;align-content:center;justify-items:stretch;gap:9px}.gallery-drop>.upload{min-height:134px;place-content:center}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:9px;margin:0}.tile{position:relative;min-width:0}.thumb{display:block;width:100%;height:76px;object-fit:cover;border-radius:8px;background:#edf0ee}.filename{display:block;overflow:hidden;padding-top:5px;color:#64716b;font-size:9px;text-overflow:ellipsis;white-space:nowrap}.tile button{position:absolute;top:4px;right:4px;width:20px;height:20px;border:0;border-radius:50%;background:#13201bb8;color:white;line-height:16px}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:15px 18px}.threshold{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.threshold label{font-size:10px;font-weight:650}.threshold output{min-width:34px;color:var(--green);font-size:11px;font-weight:800}.threshold input{width:115px;accent-color:var(--green)}.help{color:#8a9690;font-size:9px}.primary{display:flex;justify-content:center;align-items:center;gap:8px;min-width:165px;padding:12px 16px;border:0;border-radius:10px;background:var(--green);color:white;font-size:11px;font-weight:700;transition:.18s}.primary:hover:not(:disabled){background:#14563f;transform:translateY(-1px)}.primary:disabled{cursor:not-allowed;opacity:.44}.primary svg{width:15px;height:15px}
+.results{margin-top:14px;padding:20px}.resulttop{display:flex;justify-content:space-between;align-items:center}.resulttop h2{margin:0;font-size:15px}.resulttop span{color:var(--muted);font-size:9px}.empty{display:grid;justify-items:center;padding:31px 10px 25px;text-align:center;color:#87928d}.empty svg{width:30px;margin-bottom:9px}.empty b{margin-bottom:5px;color:#586760;font-size:11px}.empty span{font-size:9px}.list{display:grid;gap:8px;margin-top:13px}.row{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:11px;padding:9px;border:1px solid #e8ece9;border-radius:10px}.face{width:42px;height:42px;object-fit:cover;border-radius:8px;background:#eef1ef}.name{overflow:hidden;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}.sub{margin-top:4px;color:#88938e;font-size:9px}.scorewrap{text-align:right;min-width:78px}.score{color:var(--green);font-size:14px;font-weight:800}.score.low{color:#9b6a4e}.scorecap{display:block;margin-top:2px;color:#89948f;font-size:8px}.notice{display:flex;gap:9px;margin-top:13px;padding:11px;border-radius:9px;background:#f7f5ee;color:#77715f;font-size:9px;line-height:1.65}.notice svg{flex:none;width:14px}
+.comparegrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.compare{padding:21px}.compare .drop{min-height:245px}.compare .preview{height:225px}.comparefoot{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:14px;padding:15px 18px}.comparison{display:none;grid-template-columns:70px 1fr;align-items:center;gap:13px;flex:1;padding:11px 13px;border-radius:11px;background:#f3f7f4}.comparison.show{display:grid}.dial{display:grid;place-items:center;position:relative;width:63px;height:63px;border-radius:50%;background:#dce7df}.dial.good{background:var(--green)}.dial:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#f3f7f4}.dial b{z-index:1;font-size:12px}.verdict{font-size:12px;font-weight:750}.detail{margin-top:4px;color:#76827b;font-size:9px;line-height:1.55}.footer{padding:18px 0 30px;border-top:1px solid #e1e7e3;color:#89948f;font-size:9px;line-height:1.7}.foot{display:flex;justify-content:space-between;gap:18px}.footer a{color:#647a6d;text-underline-offset:2px}.toast{position:fixed;z-index:5;bottom:23px;left:50%;transform:translate(-50%,20px);padding:11px 15px;border-radius:9px;background:#23332d;color:white;font-size:11px;box-shadow:0 10px 30px #16231f33;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.spinner{width:14px;height:14px;border:2px solid #ffffff77;border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.wrap{width:min(100% - 28px,560px)}.topbar{height:64px}.hero{display:block;padding:34px 0 22px}.hero-note{display:none}h1{font-size:41px}.grid,.comparegrid{grid-template-columns:1fr}.controls,.comparefoot{align-items:stretch;flex-direction:column}.primary{width:100%}.hint{display:none}.section,.compare{padding:16px}.compare .drop{min-height:185px}.compare .preview{height:168px}.foot{flex-direction:column}}
+@media(max-width:420px){.wrap{width:calc(100% - 22px)}h1{font-size:35px}.tab{padding:10px 11px;font-size:10px}.threshold{gap:7px}.threshold input{width:83px}.pill{font-size:9px}}
+:root{
+  --sky:#c9e4f7;--grass:#d7eec4;--bg:#eef6f9;--text:#1f4a5e;
+  --muted:#5f8290;--line:#d5e8dd;--green:#2f9e6f;--soft:#eaf6f0;
+  --card:#fff;--shadow:0 4px 20px rgba(31,74,94,.06);--maxw:1120px;
+}
+body{background:linear-gradient(180deg,var(--sky) 0%,var(--bg) 45%,var(--grass) 100%);background-attachment:fixed;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;min-height:100vh}
+.wrap{width:min(var(--maxw),calc(100% - 48px))}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(213,232,221,.82)}
+main.wrap{padding-top:68px}
+.brand{gap:9px;color:var(--text);font-size:16px;letter-spacing:.2px;text-decoration:none}
+.mark{width:11px;height:11px;border-radius:50%;background:conic-gradient(#4ecb71,#38bdf8,#7c6cf0,#f0a15a,#4ecb71);color:transparent}
+.mark svg{display:none}
+.brand-divider{font-size:12px;font-weight:500;color:var(--muted)}
+.status{color:var(--text);box-shadow:0 2px 10px rgba(31,74,94,.05)}
+.hero{padding:43px 0 26px}
+.eyebrow{color:#0ea5e9}
+.eyebrow:before{background:linear-gradient(90deg,#0ea5e9,#4ecb71)}
+h1{font-weight:850;letter-spacing:-.045em}
+h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-note{border-radius:18px;background:rgba(255,255,255,.76);box-shadow:0 2px 14px rgba(31,74,94,.05)}
+.pill{border-radius:99px;background:rgba(255,255,255,.68);border:1px solid rgba(213,232,221,.75)}
+.modebar{border-radius:18px;background:rgba(234,240,235,.82)}
+.tab{border-radius:11px}
+.card{border-radius:22px}
+.drop{background:rgba(248,250,248,.88)}
+.drop:hover{background:rgba(242,248,244,.95)}
+.primary{background:linear-gradient(110deg,#2f9e6f,#38a88b);border-radius:12px}
+.primary:hover:not(:disabled){background:linear-gradient(110deg,#277e5d,#26977c)}
+.controls,.comparefoot{border-radius:22px}
+.results{margin-top:14px}
+.footer{border-top-color:var(--line);color:var(--muted)}
+.footer a{color:#1f7c67}
+@media(max-width:520px){.brand-divider{display:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="wrap bar"><a class="brand" href="index.html" title="返回作业目录"><span class="mark" aria-hidden="true"></span><span>我的 AI 学习笔记</span><span class="brand-divider">· 人脸相似度实验室</span></a><span class="status" id="status"><i class="dot"></i><span id="statusText">模型待加载</span></span></div></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">LOCAL FACE MATCHING · 01</div><h1>让图片回答<br><span>是不是同一张脸</span></h1><p>在你自己的照片集合里找相似人脸，或核对两张照片。识别模型在浏览器中运行，照片不会上传到服务器。</p></div><aside class="hero-note"><b>先准备清晰、正面的照片</b><span>请确认你有权使用照片中的人脸。光线、角度、遮挡会影响相似度结果。</span></aside></section>
+<div class="pills">
+<span class="pill"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2 4 4.5v4.8c0 4.1 2.5 6.8 6 8.7 3.5-1.9 6-4.6 6-8.7V4.5L10 2Z" stroke="currentColor" stroke-width="1.5"/></svg>照片与特征仅在本机处理</span>
+<span class="pill"><svg viewBox="0 0 20 20" fill="none"><path d="M3.5 6.5h13v10h-13zM6 6.5l1.1-2h5.8l1.1 2" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="11.5" r="2.5" stroke="currentColor" stroke-width="1.5"/></svg>刷新页面清除本次图库</span>
+<span class="pill"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="1.5"/></svg>结果仅供参考</span>
+</div>
+<section>
+<div class="modebar"><div class="tabs" role="tablist"><button class="tab active" id="tabSearch" role="tab" aria-selected="true">多人图库找人</button><button class="tab" id="tabCompare" role="tab" aria-selected="false">两张脸核对</button></div><span class="hint">无需注册 · 本地运行</span></div>
+<div class="panel active" id="searchPanel">
+<div class="grid">
+<article class="card section"><div class="head"><div><span class="kicker">STEP 01</span><h2>选择目标人脸</h2><p>上传一张包含目标人脸的照片。</p></div><span class="count">单张图片</span></div>
+<label class="drop" id="targetDrop"><input class="hidden" id="targetInput" type="file" accept="image/*"><span class="upload"><span class="icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b class="utitle">拖入目标照片，或点击选择</b><span class="usub">JPG、PNG、WEBP，建议人脸完整且光线充足</span><span class="action">选择照片</span></span></label>
+<div id="facePickWrap" style="display:none;margin-top:10px"><label for="facePick" style="font-size:10px;color:#6b7773">检测到多张脸，选择目标：</label><select id="facePick" style="margin-left:8px;padding:6px;border:1px solid #dfe5e1;border-radius:7px;background:white;font-size:10px"></select></div>
+<div class="privacy"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 4 5v4.4c0 4 2.4 6.7 6 8.1 3.6-1.4 6-4.1 6-8.1V5l-6-2.5Z" stroke="currentColor" stroke-width="1.5"/></svg><span>页面关闭后，本次照片和人脸特征会清除。</span></div></article>
+<article class="card section"><div class="head"><div><span class="kicker">STEP 02</span><h2>加入候选图库</h2><p>每张照片可包含一人或多人，系统会逐张提取人脸。</p></div><span class="count" id="galleryCount">0 张照片</span></div>
+<div class="drop gallery-drop" id="galleryDrop"><label class="upload" for="galleryInput"><input class="hidden" id="galleryInput" type="file" accept="image/*" multiple><span class="icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="9" r="1.5" stroke="currentColor" stroke-width="1.5"/><path d="m5 17 4.5-4.5 3 3 2.5-2.5 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b class="utitle">添加候选照片</b><span class="usub">可多选，最多 40 张；支持合照中的多张脸</span><span class="action">选择多张照片</span></label><div class="gallery" id="gallery"></div></div>
+<div class="privacy"><svg viewBox="0 0 20 20" fill="none"><path d="M4 5.5h12v11H4zM6.5 5.5l1-2h5l1 2" stroke="currentColor" stroke-width="1.5"/></svg><span>图库仅在页面内存中，不会上传或保存到服务器数据库。</span></div></article>
+</div>
+<div class="card controls"><div class="threshold"><label for="threshold">参考距离</label><input id="threshold" type="range" min="35" max="80" value="60"><output id="thresholdOut">≤ 0.60</output><span class="help">欧氏距离越低越相似；0.60 是参考线，不是概率。</span></div><button class="primary" id="searchBtn" disabled><svg viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.7"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.7"/></svg><span>开始搜索图库</span></button></div>
+<article class="card results"><div class="resulttop"><h2>匹配结果</h2><span id="resultMeta">按特征距离从低到高排列</span></div><div class="empty" id="empty"><svg viewBox="0 0 32 32" fill="none"><circle cx="13" cy="13" r="8" stroke="currentColor" stroke-width="1.5"/><path d="m19 19 7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><b>图库还没有匹配结果</b><span>上传目标照片和候选图库后，点击“开始搜索图库”。</span></div><div class="list" id="resultList"></div><div class="notice"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v4M10 6.2v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>结果按人脸特征距离排序，不等于身份确认；照片质量会影响结果。请勿用于门禁、执法、招聘、信贷或其他影响个人权益的决定。</span></div></article>
+</div>
+<div class="panel" id="comparePanel">
+<div class="comparegrid">
+<article class="card compare section"><div class="head"><div><span class="kicker">IMAGE A</span><h2>第一张照片</h2><p>选择要核对的第一张人脸。</p></div></div><label class="drop" id="dropA"><input class="hidden" id="inputA" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">拖入照片，或点击选择</b><span class="usub">JPG、PNG、WEBP；请选择清晰、完整的单人脸照片</span><span class="action">选择照片 A</span></span></label></article>
+<article class="card compare section"><div class="head"><div><span class="kicker">IMAGE B</span><h2>第二张照片</h2><p>选择要核对的另一张人脸。</p></div></div><label class="drop" id="dropB"><input class="hidden" id="inputB" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">拖入照片，或点击选择</b><span class="usub">JPG、PNG、WEBP；请选择清晰、完整的单人脸照片</span><span class="action">选择照片 B</span></span></label></article>
+</div>
+<div class="card comparefoot"><div class="threshold"><label for="thresholdB">参考距离</label><input id="thresholdB" type="range" min="35" max="80" value="60"><output id="thresholdOutB">≤ 0.60</output><span class="help">距离越低越相似；0.60 是参考线，不是概率。</span></div><div class="comparison" id="comparison"><div class="dial" id="dial"><b id="scoreB">--</b></div><div><div class="verdict" id="verdict"></div><div class="detail" id="detail"></div></div></div><button class="primary" id="compareBtn" disabled><span>核对两张脸</span></button></div>
+<div class="notice"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v4M10 6.2v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>特征距离不是“同一人”的概率，也不能证明身份；年龄变化、姿态、遮挡和光线都会影响结果。</span></div>
+</div>
+</div></section>
+</main>
+<footer class="footer"><div class="wrap foot"><span>识别引擎：<a href="https://github.com/vladmandic/face-api" target="_blank" rel="noopener">FaceAPI</a> · MIT · 首次使用需联网下载识别模型。</span><span>本页面不含预置人物库；请只处理你有权使用的照片。 · <a href="index.html">返回作业目录</a></span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const S={api:null,promise:null,target:null,targetFaces:[],gallery:[],a:null,b:null,results:[],compareScore:null,timer:null};
+const MAX=40,MAX_BYTES=15*1024*1024;
+function toast(s){const e=$("toast");e.textContent=s;e.classList.add("show");clearTimeout(S.timer);S.timer=setTimeout(()=>e.classList.remove("show"),3200)}
+function status(s,ready){$("statusText").textContent=s;$("status").classList.toggle("ready",!!ready)}
+function busy(btn,on,label){btn.disabled=on;const span=btn.querySelector("span");if(on){btn.dataset.label=span.textContent;span.textContent=label;btn.insertAdjacentHTML("afterbegin",'<i class="spinner"></i>')}else{span.textContent=btn.dataset.label||label;const i=btn.querySelector(".spinner");if(i)i.remove()}}
+async function model(){
+ if(S.api)return S.api;if(S.promise)return S.promise;
+ const api=window.faceapi;
+ if(!api||!api.nets)throw Error("FaceAPI 加载失败，请检查网络后刷新页面。");
+ status("正在加载人脸模型",false);
+ S.promise=(async()=>{const base="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";await Promise.all([api.nets.ssdMobilenetv1.loadFromUri(base),api.nets.faceLandmark68Net.loadFromUri(base),api.nets.faceRecognitionNet.loadFromUri(base)]);S.api=api;status("人脸模型已就绪",true);return api})().catch(e=>{S.promise=null;status("模型加载失败",false);throw e});
+ return S.promise;
+}function imageReadHint(file){return /\.(heic|heif)$/i.test(file.name)||/image\/hei[cf]/i.test(file.type)?"当前浏览器无法读取 HEIC/HEIF 图片，请先转换为 JPG 或 PNG。":"图片无法解码；请尝试导出为 JPG、PNG 或 WEBP 后重试。"}
+function img(url){return new Promise((ok,no)=>{const x=new Image();x.onload=()=>ok(x);x.onerror=()=>no(Error("图片解码失败"));x.src=url})}function clamp(n,a,b){return Math.min(b,Math.max(a,n))}
+function crop(im,f){const b=f.box||[0,0,im.naturalWidth,im.naturalHeight],x=clamp(Math.floor(b[0]),0,im.naturalWidth-1),y=clamp(Math.floor(b[1]),0,im.naturalHeight-1),w=clamp(Math.ceil(b[2]),1,im.naturalWidth-x),h=clamp(Math.ceil(b[3]),1,im.naturalHeight-y),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,x,y,w,h,0,0,w,h);return c.toDataURL("image/jpeg",.82)}
+async function analyze(file,url){const api=await model();let im;try{im=await img(url)}catch{throw Error(imageReadHint(file))}const faces=await api.detectAllFaces(im,new api.SsdMobilenetv1Options({minConfidence:.3})).withFaceLandmarks().withFaceDescriptors();return faces.map(f=>{const b=f.detection.box;return{embedding:f.descriptor,crop:crop(im,{box:[b.x,b.y,b.width,b.height]})}})}
+function name(file){return file.name.replace(/\.[^.]+$/,"").replace(/[<>]/g,"").slice(0,70)||"未命名照片"}
+function revoke(it){if(it&&it.url)URL.revokeObjectURL(it.url)}
+function preview(drop,item,label){
+ const box=$(drop);box.classList.toggle("has",!!item);
+ box.querySelector(".preview")?.remove();box.querySelector(".badge")?.remove();box.querySelector(".remove")?.remove();
+ const upload=box.querySelector(".upload");
+ if(!item){upload.style.display="grid";return}
+ upload.style.display="none";const im=document.createElement("img");im.className="preview";im.alt=label;im.onerror=()=>toast(imageReadHint(item.file));im.src=item.url;box.appendChild(im);
+ const badge=document.createElement("span");badge.className="badge";badge.textContent=label;box.appendChild(badge);
+ const x=document.createElement("button");x.type="button";x.className="remove";x.textContent="×";x.setAttribute("aria-label","移除照片");
+ x.onclick=e=>{e.preventDefault();e.stopPropagation();if(drop==="targetDrop"){revoke(S.target);S.target=null;S.targetFaces=[];$("facePickWrap").style.display="none";resetResults();searchReady()}else{const key=drop==="dropA"?"a":"b";revoke(S[key]);S[key]=null;S.compareScore=null;$("comparison").classList.remove("show");compareReady()}preview(drop,null,"")};box.appendChild(x);
+}
+function searchReady(){$("searchBtn").disabled=!(S.target&&S.gallery.length)}
+function compareReady(){$("compareBtn").disabled=!(S.a&&S.b)}
+function resetResults(){S.results=[];$("resultList").innerHTML="";$("empty").style.display="grid";$("empty").querySelector("b").textContent="图库还没有匹配结果";$("empty").querySelector("span").textContent="上传目标照片和候选图库后，点击“开始搜索图库”。";$("resultMeta").textContent="按特征距离从低到高排列"}
+function renderGallery(){resetResults();$("gallery").innerHTML="";$("galleryCount").textContent=S.gallery.length+" 张照片";S.gallery.forEach(it=>{const t=document.createElement("div");t.className="tile";t.innerHTML='<img class="thumb" alt=""><span class="filename"></span><button type="button" aria-label="移除">×</button>';t.querySelector("img").src=it.url;t.querySelector(".filename").textContent=it.name;t.querySelector("button").onclick=()=>{revoke(it);S.gallery=S.gallery.filter(a=>a.id!==it.id);renderGallery()};$("gallery").appendChild(t)});searchReady()}
+function addGallery(list){const fs=Array.from(list).filter(f=>f.type.startsWith("image/"));if(S.gallery.length+fs.length>MAX)toast("候选图库最多 "+MAX+" 张照片。");fs.slice(0,MAX-S.gallery.length).forEach(f=>{if(f.size>MAX_BYTES){toast(f.name+" 超过 15 MB，已跳过。");return}S.gallery.push({id:Date.now()+Math.random(),file:f,url:URL.createObjectURL(f),name:name(f)})});renderGallery()}
+function threshold(){return Number($("threshold").value)/100}
+function distance(a,b){if(a.length!==b.length)throw Error("两张照片的特征格式不一致，请刷新后重试。");let sum=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];sum+=d*d}return Math.sqrt(sum)}
+function renderResults(list){S.results=list;$("resultList").innerHTML="";$("empty").style.display=list.length?"none":"grid";$("resultMeta").textContent=list.length?list.length+" 张脸 · 按特征距离排序":"按特征距离从低到高排列";list.forEach(it=>{const row=document.createElement("div");row.className="row";const im=document.createElement("img");im.className="face";im.src=it.crop;im.alt="人脸候选";const mid=document.createElement("div"),nm=document.createElement("div"),sub=document.createElement("div"),right=document.createElement("div"),score=document.createElement("strong"),cap=document.createElement("span"),ok=it.score<=threshold();nm.className="name";nm.textContent=it.name;sub.className="sub";sub.textContent=ok?"达到当前参考距离":"超出当前参考距离";mid.append(nm,sub);right.className="scorewrap";score.className="score"+(ok?"":" low");score.textContent=it.score.toFixed(3);cap.className="scorecap";cap.textContent="欧氏距离（越低越相似）";right.append(score,cap);row.append(im,mid,right);$("resultList").appendChild(row)})}
+function pairInput(which,file){if(!file||!file.type.startsWith("image/"))return toast("请选择图片文件。");if(file.size>MAX_BYTES)return toast("单张照片不能超过 15 MB。");const key=which==="A"?"a":"b",drop=which==="A"?"dropA":"dropB";revoke(S[key]);S[key]={file,url:URL.createObjectURL(file),name:name(file)};preview(drop,S[key],S[key].name);S.compareScore=null;$("comparison").classList.remove("show");compareReady()}
+$("tabSearch").onclick=()=>{toggle(false)};$("tabCompare").onclick=()=>{toggle(true)};
+function toggle(compare){$("tabSearch").classList.toggle("active",!compare);$("tabCompare").classList.toggle("active",compare);$("tabSearch").setAttribute("aria-selected",String(!compare));$("tabCompare").setAttribute("aria-selected",String(compare));$("searchPanel").classList.toggle("active",!compare);$("comparePanel").classList.toggle("active",compare)}
+$("targetInput").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>MAX_BYTES){toast("单张照片不能超过 15 MB。");return}revoke(S.target);S.target={file:f,url:URL.createObjectURL(f),name:name(f)};S.targetFaces=[];$("facePickWrap").style.display="none";preview("targetDrop",S.target,S.target.name);resetResults();searchReady();e.target.value=""};
+$("galleryInput").onchange=e=>{addGallery(e.target.files);e.target.value=""};
+$("inputA").onchange=e=>{pairInput("A",e.target.files[0]);e.target.value=""};$("inputB").onchange=e=>{pairInput("B",e.target.files[0]);e.target.value=""};
+$("threshold").oninput=function(){const label="≤ "+(Number(this.value)/100).toFixed(2);$("thresholdOut").value=label;$("thresholdB").value=this.value;$("thresholdOutB").value=label;if(S.results.length)renderResults(S.results)};
+$("thresholdB").oninput=function(){$("threshold").value=this.value;const label="≤ "+(Number(this.value)/100).toFixed(2);$("thresholdOut").value=label;$("thresholdOutB").value=label;if(S.compareScore!==null){const t=threshold(),ok=S.compareScore<=t;$("dial").classList.toggle("good",ok);$("verdict").textContent=ok?"在参考距离内":"超出参考距离";$("detail").textContent="欧氏距离 "+S.compareScore.toFixed(3)+" · 参考线 ≤ "+t.toFixed(2)+"。距离越低越相似；这不是概率。"}};
+["targetDrop","galleryDrop","dropA","dropB"].forEach(id=>{const box=$(id);box.ondragover=e=>{e.preventDefault();box.style.borderColor="#1c684e"};box.ondragleave=()=>box.style.borderColor="";box.ondrop=e=>{e.preventDefault();box.style.borderColor="";const f=Array.from(e.dataTransfer.files||[]);if(id==="galleryDrop")addGallery(f);else if(f[0]&&id==="targetDrop"){const dt=new DataTransfer();dt.items.add(f[0]);$("targetInput").files=dt.files;$("targetInput").dispatchEvent(new Event("change"))}else if(f[0])pairInput(id==="dropA"?"A":"B",f[0])}});
+$("searchBtn").onclick=async function(){const btn=this;busy(btn,true,"正在分析照片…");$("empty").style.display="grid";$("empty").querySelector("b").textContent="正在识别人脸";$("empty").querySelector("span").textContent="首次加载模型可能需要一点时间。";try{
+ if(!S.targetFaces.length){S.targetFaces=await analyze(S.target.file,S.target.url);if(!S.targetFaces.length)throw Error("目标照片中没有检测到人脸，请更换清晰的正面照片。");const sel=$("facePick");sel.innerHTML="";S.targetFaces.forEach((f,i)=>{const op=document.createElement("option");op.value=i;op.textContent="人脸 "+(i+1);sel.appendChild(op)});$("facePickWrap").style.display=S.targetFaces.length>1?"block":"none"}
+ const target=S.targetFaces[Number($("facePick").value||0)],items=[];let done=0;
+ for(const it of S.gallery){try{const faces=await analyze(it.file,it.url);faces.forEach((f,i)=>items.push({name:faces.length>1?it.name+" · 人脸 "+(i+1):it.name,crop:f.crop,embedding:f.embedding}))}catch(err){console.warn("跳过照片",it.name,err)}done++;$("empty").querySelector("span").textContent="正在处理候选照片 "+done+" / "+S.gallery.length}
+ if(!items.length)throw Error("候选照片中没有检测到人脸，请检查清晰度。");
+ renderResults(items.map(it=>({name:it.name,crop:it.crop,score:distance(target.embedding,it.embedding)})).sort((a,b)=>a.score-b.score));status("人脸模型已就绪",true)
+ }catch(err){$("empty").querySelector("b").textContent="暂时无法完成识别";$("empty").querySelector("span").textContent=err.message||"请检查照片或网络连接后重试。";toast(err.message||"处理失败。");status(S.api?"模型已就绪":"模型待加载",!!S.api)}finally{busy(btn,false,"开始搜索图库");searchReady()}};
+$("compareBtn").onclick=async function(){const btn=this;busy(btn,true,"正在核对…");$("comparison").classList.remove("show");try{const a=await analyze(S.a.file,S.a.url),b=await analyze(S.b.file,S.b.url);if(!a.length)throw Error("第一张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(a.length>1)throw Error("第一张照片检测到多张脸，请换单人照片或先裁剪后重试。");if(!b.length)throw Error("第二张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(b.length>1)throw Error("第二张照片检测到多张脸，请换单人照片或先裁剪后重试。");const score=distance(a[0].embedding,b[0].embedding),t=Number($("thresholdB").value)/100,ok=score<=t;S.compareScore=score;$("scoreB").textContent=score.toFixed(3);$("dial").classList.toggle("good",ok);$("verdict").textContent=ok?"在参考距离内":"超出参考距离";$("detail").textContent="欧氏距离 "+score.toFixed(3)+" · 参考线 ≤ "+t.toFixed(2)+"。距离越低越相似；这不是概率。";$("comparison").classList.add("show");status("人脸模型已就绪",true)}catch(err){toast(err.message||"处理失败，请重试。")}finally{busy(btn,false,"核对两张脸");compareReady()}};
+window.addEventListener("beforeunload",()=>{revoke(S.target);S.gallery.forEach(revoke);revoke(S.a);revoke(S.b)});
+})();
+</script>
+</body></html>
