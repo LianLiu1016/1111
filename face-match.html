@@ -9,7 +9,7 @@
 <style>
 :root{font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#172321;background:#f5f6f4;--ink:#172321;--muted:#6b7773;--line:#dfe5e1;--green:#1c684e;--soft:#eaf3ee;--card:#fff;--shadow:0 18px 46px rgba(30,55,45,.07)}
 *{box-sizing:border-box}body{margin:0;min-width:320px}button,input{font:inherit}button{cursor:pointer}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}
-.topbar{height:76px;display:flex;align-items:center;border-bottom:1px solid #e4e9e5}.bar{display:flex;align-items:center;justify-content:space-between;width:100%}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.04em}.mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--green);color:white}.mark svg{width:19px}.status{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:99px;background:white;color:#45534e;font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:#c5a056}.status.ready .dot{background:#54a97a}
+.topbar{height:76px;display:flex;align-items:center;border-bottom:1px solid #e4e9e5}.bar{display:flex;align-items:center;justify-content:space-between;width:100%}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.04em}.mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--green);color:white}.mark svg{width:19px}
 .hero{display:flex;justify-content:space-between;align-items:end;gap:28px;padding:47px 0 27px}.eyebrow{color:var(--green);font-size:11px;font-weight:750;letter-spacing:.15em}.eyebrow:before{content:"";display:inline-block;width:19px;height:1px;margin:0 9px 3px 0;background:var(--green)}h1{margin:14px 0 11px;font-size:clamp(36px,5vw,58px);line-height:1.08;letter-spacing:-.065em;font-weight:680}h1 span{color:var(--green)}.hero p{max-width:630px;margin:0;color:var(--muted);font-size:14px;line-height:1.8}.hero-note{width:245px;padding:17px;border:1px solid var(--line);border-radius:15px;background:#ffffff90}.hero-note b{display:block;margin-bottom:6px;font-size:12px}.hero-note span{color:var(--muted);font-size:10px;line-height:1.6}
 .pills{display:flex;flex-wrap:wrap;gap:9px;padding-bottom:23px}.pill{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:8px;background:#eaf0eb;color:#40544b;font-size:10px}.pill svg{width:13px;height:13px}
 .modebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;padding:7px;border:1px solid var(--line);border-radius:13px;background:#ecefeb}.tabs{display:flex;gap:5px}.tab{padding:11px 16px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;font-weight:650}.tab.active{background:white;color:var(--ink);box-shadow:0 2px 8px #1c302714}.hint{padding-right:10px;color:#7a8580;font-size:10px}.panel{display:none}.panel.active{display:block}
@@ -34,7 +34,7 @@ main.wrap{padding-top:68px}
 .mark{width:11px;height:11px;border-radius:50%;background:conic-gradient(#4ecb71,#38bdf8,#7c6cf0,#f0a15a,#4ecb71);color:transparent}
 .mark svg{display:none}
 .brand-divider{font-size:12px;font-weight:500;color:var(--muted)}
-.status{color:var(--text);box-shadow:0 2px 10px rgba(31,74,94,.05)}
+
 .hero{padding:43px 0 26px}
 .eyebrow{color:#0ea5e9}
 .eyebrow:before{background:linear-gradient(90deg,#0ea5e9,#4ecb71)}
@@ -58,7 +58,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
 </head>
 <body>
-<header class="topbar"><div class="wrap bar"><a class="brand" href="index.html" title="返回作业目录"><span class="mark" aria-hidden="true"></span><span>我的 AI 学习笔记</span><span class="brand-divider">· 人脸相似度实验室</span></a><span class="status" id="status"><i class="dot"></i><span id="statusText">模型待加载</span></span></div></header>
+<header class="topbar"><div class="wrap bar"><a class="brand" href="index.html" title="返回作业目录"><span class="mark" aria-hidden="true"></span><span>我的 AI 学习笔记</span><span class="brand-divider">· 人脸相似度实验室</span></a></div></header>
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow">LOCAL FACE MATCHING · 01</div><h1>让图片回答<br><span>是不是同一张脸</span></h1><p>在你自己的照片集合里找相似人脸，或核对两张照片。识别模型在浏览器中运行，照片不会上传到服务器。</p></div><aside class="hero-note"><b>先准备清晰、正面的照片</b><span>请确认你有权使用照片中的人脸。光线、角度、遮挡会影响相似度结果。</span></aside></section>
 <div class="pills">
@@ -99,7 +99,7 @@ const $=id=>document.getElementById(id);
 const S={api:null,promise:null,target:null,targetFaces:[],gallery:[],a:null,b:null,results:[],compareScore:null,timer:null};
 const MAX=40,MAX_BYTES=15*1024*1024;
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("show");clearTimeout(S.timer);S.timer=setTimeout(()=>e.classList.remove("show"),3200)}
-function status(s,ready){$("statusText").textContent=s;$("status").classList.toggle("ready",!!ready)}
+function status(){}
 function busy(btn,on,label){btn.disabled=on;const span=btn.querySelector("span");if(on){btn.dataset.label=span.textContent;span.textContent=label;btn.insertAdjacentHTML("afterbegin",'<i class="spinner"></i>')}else{span.textContent=btn.dataset.label||label;const i=btn.querySelector(".spinner");if(i)i.remove()}}
 async function model(){
  if(S.api)return S.api;if(S.promise)return S.promise;
