@@ -67,7 +67,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <span class="pill"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="1.5"/></svg>结果仅供参考</span>
 </div>
 <section>
-<div class="modebar"><div class="tabs" role="tablist"><button class="tab active" id="tabSearch" role="tab" aria-selected="true">多人图库找人</button><button class="tab" id="tabCompare" role="tab" aria-selected="false">两张脸核对</button></div><span class="hint">无需注册 · 本地运行</span></div>
+<div class="modebar"><div class="tabs" role="tablist"><button class="tab active" id="tabSearch" role="tab" aria-selected="true">多人图库找人</button><button class="tab" id="tabCompare" role="tab" aria-selected="false">两张脸核对</button><button class="tab" id="tabFun" role="tab" aria-selected="false">趣味测一测</button></div><span class="hint">无需注册 · 本地运行</span></div>
 <div class="panel active" id="searchPanel">
 <div class="grid">
 <article class="card section"><div class="head"><div><span class="kicker">STEP 01</span><h2>选择目标人脸</h2><p>上传一张包含目标人脸的照片。</p></div><span class="count">单张图片</span></div>
@@ -143,6 +143,39 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <div class="notice"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v4M10 6.2v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>特征距离不是“同一人”的概率，也不能证明身份；年龄变化、姿态、遮挡和光线都会影响结果。</span></div>
 </div>
 </div></section>
+<!-- ===== 趣味测一测面板：我最像谁 + 表情/年龄/性别估计 ===== -->
+<style>
+.funRow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.funRow:first-of-type{border-top:0}
+.funRow img{width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.funRow .finfo{flex:1;min-width:0}
+.funRow .flabel{font-size:11px;font-weight:700}
+.funRow .ftrack{height:10px;background:#eef1ef;border-radius:5px;overflow:hidden;margin-top:5px}
+.funRow .ffill{height:100%;background:var(--green);border-radius:5px}
+.funRow .fscore{font-size:10px;color:var(--muted);margin-top:4px}
+.funRank{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:var(--soft);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:#f2f6f4;border:1px solid var(--line);font-size:11px;font-weight:600}
+.chip b{color:var(--green)}
+#funPrev{max-width:150px;max-height:150px;border-radius:12px;border:1px solid var(--line);display:none;margin-top:10px}
+</style>
+<div class="panel" id="funPanel">
+<div class="grid">
+<article class="card section"><div class="head"><div><span class="kicker">FUN 01</span><h2>上传你的自拍照</h2><p>单张清晰正脸效果最好。照片只在你的浏览器里分析，不会上传到任何服务器。</p></div><span class="count">单张图片</span></div>
+<label class="drop" id="dropFun"><input class="hidden" id="funInput" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">拖入自拍，或点击选择</b><span class="usub">JPG、PNG、WEBP；正脸、光线充足</span><span class="action">选择我的照片</span></span></label>
+<img id="funPrev" alt="我的自拍预览">
+<div class="privacy"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 4 5v4.4c0 4 2.4 6.7 6 8.1 3.6-1.4 6-4.1 6-8.1V5l-6-2.5Z" stroke="currentColor" stroke-width="1.5"/></svg><span>本功能同样完全本地运行，关闭页面后立即清除。</span></div></article>
+<article class="card section"><div class="head"><div><span class="kicker">PLAY</span><h2>这个板块能玩什么？</h2><p>两个基于同一套人脸特征的趣味功能，与"找人 / 核对"共用底层模型。</p></div></div>
+<div class="expBox low" style="margin-bottom:10px"><b>🔍 我最像谁</b><ul><li>页面内置了 5 位嘉宾的人脸特征库（15 张照片，首次使用时自动在本地建立）</li><li>上传自拍后按特征距离排序，告诉你和哪 3 位最像、像到什么程度</li></ul></div>
+<div class="expBox high"><b>🎭 读懂你的脸</b><ul><li>同一张照片还能估计：表情（7 类）、年龄、性别</li><li>这些是深度模型的"猜测"，准确率有限，结果仅供娱乐</li></ul></div>
+<p class="expNote">创新点：大多数在线人脸演示只做"两张脸像不像"，本站把同一套 128 维特征同时用于检索、核对、相似度排名和属性估计——全部在浏览器本地完成，无需注册、无服务器参与。</p></article>
+</div>
+<div class="card controls"><div class="threshold"><span class="help" id="funStatus">内置人脸库将在首次使用时自动建立</span></div><button class="primary" id="funBtn" disabled><span>开始分析我的脸</span></button></div>
+<article class="card section" id="funOut" style="display:none"><div class="head"><div><span class="kicker">RESULT</span><h2>分析结果</h2><p>相似度排名来自特征距离换算，仅供娱乐。</p></div></div>
+<div id="funLike"></div>
+<div class="chips" id="funAttr"></div>
+</article>
+</div>
 </main>
 <footer class="footer"><div class="wrap foot"><span>识别引擎：<a href="https://github.com/vladmandic/face-api" target="_blank" rel="noopener">FaceAPI</a> · MIT · 首次使用需联网下载识别模型。</span><span>本页面不含预置人物库；请只处理你有权使用的照片。 · <a href="index.html">返回作业目录</a></span></div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -203,6 +236,185 @@ $("searchBtn").onclick=async function(){const btn=this;busy(btn,true,"正在分�
  }catch(err){$("empty").querySelector("b").textContent="暂时无法完成识别";$("empty").querySelector("span").textContent=err.message||"请检查照片或网络连接后重试。";toast(err.message||"处理失败。");status(S.api?"模型已就绪":"模型待加载",!!S.api)}finally{busy(btn,false,"开始搜索图库");searchReady()}};
 $("compareBtn").onclick=async function(){const btn=this;busy(btn,true,"正在核对…");$("comparison").classList.remove("show");try{const a=await analyze(S.a.file,S.a.url),b=await analyze(S.b.file,S.b.url);if(!a.length)throw Error("第一张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(a.length>1)throw Error("第一张照片检测到多张脸，请换单人照片或先裁剪后重试。");if(!b.length)throw Error("第二张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(b.length>1)throw Error("第二张照片检测到多张脸，请换单人照片或先裁剪后重试。");const score=distance(a[0].embedding,b[0].embedding),t=Number($("thresholdB").value)/100,ok=score<=t;S.compareScore=score;$("scoreB").textContent=score.toFixed(3);$("dial").classList.toggle("good",ok);$("verdict").textContent=ok?"在参考距离内":"超出参考距离";$("detail").textContent="欧氏距离 "+score.toFixed(3)+" · 参考线 ≤ "+t.toFixed(2)+"。距离越低越相似；这不是概率。";$("comparison").classList.add("show");status("人脸模型已就绪",true)}catch(err){toast(err.message||"处理失败，请重试。")}finally{busy(btn,false,"核对两张脸");compareReady()}};
 window.addEventListener("beforeunload",()=>{revoke(S.target);S.gallery.forEach(revoke);revoke(S.a);revoke(S.b)});
+})();
+</script>
+<script>
+// ===== 趣味测一测：我最像谁 + 表情/年龄/性别估计（完全本地运行）=====
+(function(){
+const $=function(id){return document.getElementById(id)};
+const MODEL_BASE="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
+const FACE_BASE="assets/lookalike/";
+// 内置嘉宾人脸库：每人 3 张照片，标签用外观称呼，不涉及真实身份
+const PEOPLE=[
+ {key:"p1",label:"戴眼镜的男嘉宾",files:["p1_1.jpg","p1_2.jpg","p1_3.jpg"]},
+ {key:"p2",label:"秃顶大叔",files:["p2_1.jpg","p2_2.jpg","p2_3.jpg"]},
+ {key:"p3",label:"戴帽子的女嘉宾",files:["p3_1.jpg","p3_2.jpg","p3_3.jpg"]},
+ {key:"p4",label:"女教授",files:["p4_1.jpg","p4_2.jpg","p4_3.jpg"]},
+ {key:"p5",label:"棒球帽女生",files:["p5_1.jpg","p5_2.jpg","p5_3.jpg"]}
+];
+// 表情对应的表情符号
+const EMO={neutral:"😐",happy:"😄",sad:"😢",angry:"😠",fearful:"😨",disgusted:"🤢",surprised:"😲"};
+let lib=null,libPromise=null,extReady=false,funFile=null,funUrl=null;
+
+// 确保基础模型已加载：主页面的模型是懒加载的，趣味页要自己触发加载
+async function waitBase(){
+  const api=window.faceapi;
+  if(!api.nets.ssdMobilenetv1.isLoaded)await api.nets.ssdMobilenetv1.loadFromUri(MODEL_BASE);
+  if(!api.nets.faceRecognitionNet.isLoaded)await api.nets.faceRecognitionNet.loadFromUri(MODEL_BASE);
+  if(!api.nets.faceLandmark68Net.isLoaded)await api.nets.faceLandmark68Net.loadFromUri(MODEL_BASE);
+}
+
+// 三个标签页统一切换（覆盖主脚本的两页切换逻辑）
+const TABS=[["tabSearch","searchPanel"],["tabCompare","comparePanel"],["tabFun","funPanel"]];
+function switchTo(id){
+  TABS.forEach(function(pair){
+    const on=pair[0]===id;
+    $(pair[0]).classList.toggle("active",on);
+    $(pair[0]).setAttribute("aria-selected",String(on));
+    $(pair[1]).classList.toggle("active",on);
+  });
+  // 第一次进入趣味页时，后台开始建库
+  if(id==="tabFun")ensureLib().catch(function(){});
+}
+TABS.forEach(function(pair){$(pair[0]).onclick=function(){switchTo(pair[0])}});
+
+function loadImg(src){return new Promise(function(ok,no){const x=new Image();x.onload=function(){ok(x)};x.onerror=function(){no(Error("图片加载失败:"+src))};x.src=src})}
+function cropFace(im,det){
+  const b=det.box,w=im.naturalWidth,h=im.naturalHeight;
+  const x=Math.max(0,Math.floor(b.x)),y=Math.max(0,Math.floor(b.y));
+  const cw=Math.min(w-x,Math.ceil(b.width)),ch=Math.min(h-y,Math.ceil(b.height));
+  const c=document.createElement("canvas");c.width=cw;c.height=ch;
+  c.getContext("2d").drawImage(im,x,y,cw,ch,0,0,cw,ch);
+  return c.toDataURL("image/jpeg",.85);
+}
+function opts(api){return new api.SsdMobilenetv1Options({minConfidence:.3})}
+// 额外模型（表情 + 年龄性别）：按需加载一次
+async function ensureExt(){
+  if(extReady)return;
+  const api=window.faceapi;
+  await Promise.all([api.nets.faceExpressionNet.loadFromUri(MODEL_BASE),api.nets.ageGenderNet.loadFromUri(MODEL_BASE)]);
+  extReady=true;
+}
+// 建立 5 位嘉宾的特征库（首次使用时自动执行，返回 Promise 方便等待）
+function ensureLib(){
+  if(!libPromise){
+    libPromise=(async function(){
+      await waitBase();
+      const api=window.faceapi;
+      const total=PEOPLE.length*PEOPLE[0].files.length;
+      let done=0;
+      lib=[];
+      for(const p of PEOPLE){
+        for(const f of p.files){
+          const im=await loadImg(FACE_BASE+f);
+          const faces=await api.detectAllFaces(im,opts(api)).withFaceLandmarks().withFaceDescriptors();
+          if(faces.length){
+            lib.push({label:p.label,desc:faces[0].descriptor,crop:cropFace(im,faces[0].detection)});
+          }
+          done++;
+          $("funStatus").textContent="正在建立嘉宾人脸库… "+done+"/"+total;
+        }
+      }
+      if(!lib.length)throw Error("嘉宾照片全部检测失败");
+      $("funStatus").textContent="嘉宾人脸库已就绪（"+lib.length+" 个特征）";
+    })().catch(function(e){
+      libPromise=null;
+      $("funStatus").textContent="人脸库建立失败，请刷新重试";
+      console.log("fun lib error",e);
+      throw e;
+    });
+  }
+  return libPromise;
+}
+// 分析自拍：先保证库和额外模型就绪，再做两组检测
+$("funBtn").onclick=async function(){
+  const btn=this;
+  if(!funFile)return;
+  btn.disabled=true;btn.querySelector("span").textContent="正在分析…";
+  $("funStatus").textContent="正在分析，请稍候…";
+  const out=$("funOut");out.style.display="none";
+  try{
+    const api=window.faceapi;
+    await ensureLib();
+    await ensureExt();
+    if(!lib||!lib.length)throw Error("嘉宾人脸库还没建好，请稍候再试一次。");
+    const im=await loadImg(funUrl);
+    // 第一组：特征向量 → 找最像的嘉宾
+    const dets=await api.detectAllFaces(im,opts(api)).withFaceLandmarks().withFaceDescriptors();
+    if(!dets.length)throw Error("没有检测到人脸，请换一张更清晰的正面自拍。");
+    const mine=dets[0].descriptor;
+    // 每位嘉宾取最小距离
+    const per={};
+    for(const it of lib){
+      let d=0;
+      for(let i=0;i<it.desc.length;i++){const diff=mine[i]-it.desc[i];d+=diff*diff}
+      d=Math.sqrt(d);
+      if(!per[it.label]||d<per[it.label].dist)per[it.label]={dist:d,crop:it.crop};
+    }
+    const rank=Object.keys(per).map(function(k){return{label:k,dist:per[k].dist,crop:per[k].crop}});
+    rank.sort(function(a,b){return a.dist-b.dist});
+    // 第二组：表情 + 年龄性别
+    const single=await api.detectSingleFace(im,opts(api)).withFaceExpressions().withAgeAndGender();
+    // 渲染 Top3
+    const like=$("funLike");like.innerHTML="";
+    rank.slice(0,3).forEach(function(it,i){
+      const pct=Math.round(Math.max(0,Math.min(1,1-it.dist))*100);
+      const row=document.createElement("div");row.className="funRow";
+      const rk=document.createElement("span");rk.className="funRank";rk.textContent=i+1;
+      const img=document.createElement("img");img.src=it.crop;img.alt=it.label;
+      const info=document.createElement("div");info.className="finfo";
+      const lb=document.createElement("div");lb.className="flabel";lb.textContent=it.label;
+      const tr=document.createElement("div");tr.className="ftrack";
+      const fl=document.createElement("div");fl.className="ffill";fl.style.width=pct+"%";
+      const sc=document.createElement("div");sc.className="fscore";
+      sc.textContent="相似度约 "+pct+"%（特征距离 "+it.dist.toFixed(3)+"）";
+      tr.appendChild(fl);info.appendChild(lb);info.appendChild(tr);info.appendChild(sc);
+      row.appendChild(rk);row.appendChild(img);row.appendChild(info);
+      like.appendChild(row);
+    });
+    // 渲染表情/年龄/性别
+    const attr=$("funAttr");attr.innerHTML="";
+    if(single){
+      const ex=single.expressions;
+      let topKey="neutral",topP=0;
+      for(const k in ex){if(ex[k]>topP){topP=ex[k];topKey=k}}
+      const chips=[
+        ["🎭 表情",(EMO[topKey]||"😐")+" "+({neutral:"平静",happy:"开心",sad:"难过",angry:"生气",fearful:"害怕",disgusted:"厌恶",surprised:"惊讶"}[topKey]||topKey)],
+        ["🎂 估计年龄",Math.round(single.age)+" 岁"],
+        ["👤 性别猜测",(single.gender==="male"?"男":"女")+"（"+Math.round(single.genderProbability*100)+"%）"]
+      ];
+      chips.forEach(function(c){
+        const el=document.createElement("span");el.className="chip";
+        const t=document.createElement("b");t.textContent=c[0];
+        el.appendChild(t);
+        el.appendChild(document.createTextNode(c[1]));
+        attr.appendChild(el);
+      });
+    }
+    out.style.display="block";
+    $("funStatus").textContent="分析完成";
+  }catch(err){
+    $("funStatus").textContent=err.message||"分析失败，请重试";
+  }finally{
+    btn.disabled=false;btn.querySelector("span").textContent="开始分析我的脸";
+  }
+};
+// 选择自拍照
+$("funInput").onchange=function(e){
+  const f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  e.target.value="";
+  if(funUrl)URL.revokeObjectURL(funUrl);
+  funFile=f;funUrl=URL.createObjectURL(f);
+  const pv=$("funPrev");pv.src=funUrl;pv.style.display="block";
+  $("funBtn").disabled=false;
+  $("funOut").style.display="none";
+};
+// 拖拽支持
+const df=$("dropFun");
+df.ondragover=function(e){e.preventDefault();df.style.borderColor="#1c684e"};
+df.ondragleave=function(){df.style.borderColor=""};
+df.ondrop=function(e){e.preventDefault();df.style.borderColor="";const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){funFile=f;funUrl=URL.createObjectURL(f);const pv=$("funPrev");pv.src=funUrl;pv.style.display="block";$("funBtn").disabled=false}};
 })();
 </script>
 </body></html>
