@@ -72,6 +72,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <div class="grid">
 <article class="card section"><div class="head"><div><span class="kicker">STEP 01</span><h2>选择目标人脸</h2><p>上传一张包含目标人脸的照片。</p></div><span class="count">单张图片</span></div>
 <label class="drop" id="targetDrop"><input class="hidden" id="targetInput" type="file" accept="image/*"><span class="upload"><span class="icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b class="utitle">拖入目标照片，或点击选择</b><span class="usub">JPG、PNG、WEBP，建议人脸完整且光线充足</span><span class="action">选择照片</span></span></label>
+<div class="camBox"><video class="camVideo" id="camVideoT" autoplay playsinline muted></video><div class="camBtns"><button type="button" class="camBtn" id="camOpenT">📷 摄像头拍照</button><button type="button" class="primary" id="camShotT" style="display:none"><span>拍一张</span></button><button type="button" class="camBtn" id="camStopT" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgT"></span></div></div>
 <div id="facePickWrap" style="display:none;margin-top:10px"><label for="facePick" style="font-size:10px;color:#6b7773">检测到多张脸，选择目标：</label><select id="facePick" style="margin-left:8px;padding:6px;border:1px solid #dfe5e1;border-radius:7px;background:white;font-size:10px"></select></div>
 <div class="privacy"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 4 5v4.4c0 4 2.4 6.7 6 8.1 3.6-1.4 6-4.1 6-8.1V5l-6-2.5Z" stroke="currentColor" stroke-width="1.5"/></svg><span>页面关闭后，本次照片和人脸特征会清除。</span></div></article>
 <article class="card section"><div class="head"><div><span class="kicker">STEP 02</span><h2>加入候选图库</h2><p>每张照片可包含一人或多人，系统会逐张提取人脸。</p></div><span class="count" id="galleryCount">0 张照片</span></div>
@@ -136,8 +137,10 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 </div>
 <div class="panel" id="comparePanel">
 <div class="comparegrid">
-<article class="card compare section"><div class="head"><div><span class="kicker">IMAGE A</span><h2>第一张照片</h2><p>选择要核对的第一张人脸。</p></div></div><label class="drop" id="dropA"><input class="hidden" id="inputA" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">拖入照片，或点击选择</b><span class="usub">JPG、PNG、WEBP；请选择清晰、完整的单人脸照片</span><span class="action">选择照片 A</span></span></label></article>
-<article class="card compare section"><div class="head"><div><span class="kicker">IMAGE B</span><h2>第二张照片</h2><p>选择要核对的另一张人脸。</p></div></div><label class="drop" id="dropB"><input class="hidden" id="inputB" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">拖入照片，或点击选择</b><span class="usub">JPG、PNG、WEBP；请选择清晰、完整的单人脸照片</span><span class="action">选择照片 B</span></span></label></article>
+<article class="card compare section"><div class="head"><div><span class="kicker">IMAGE A</span><h2>第一张照片</h2><p>选择要核对的第一张人脸。</p></div></div><label class="drop" id="dropA"><input class="hidden" id="inputA" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">拖入照片，或点击选择</b><span class="usub">JPG、PNG、WEBP；请选择清晰、完整的单人脸照片</span><span class="action">选择照片 A</span></span></label>
+<div class="camBox"><video class="camVideo" id="camVideoA" autoplay playsinline muted></video><div class="camBtns"><button type="button" class="camBtn" id="camOpenA">📷 摄像头拍照</button><button type="button" class="primary" id="camShotA" style="display:none"><span>拍一张</span></button><button type="button" class="camBtn" id="camStopA" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgA"></span></div></div></article>
+<article class="card compare section"><div class="head"><div><span class="kicker">IMAGE B</span><h2>第二张照片</h2><p>选择要核对的另一张人脸。</p></div></div><label class="drop" id="dropB"><input class="hidden" id="inputB" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">拖入照片，或点击选择</b><span class="usub">JPG、PNG、WEBP；请选择清晰、完整的单人脸照片</span><span class="action">选择照片 B</span></span></label>
+<div class="camBox"><video class="camVideo" id="camVideoB" autoplay playsinline muted></video><div class="camBtns"><button type="button" class="camBtn" id="camOpenB">📷 摄像头拍照</button><button type="button" class="primary" id="camShotB" style="display:none"><span>拍一张</span></button><button type="button" class="camBtn" id="camStopB" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgB"></span></div></div></article>
 </div>
 <div class="card comparefoot"><div class="threshold"><label for="thresholdB">参考距离</label><input id="thresholdB" type="range" min="35" max="80" value="50"><output id="thresholdOutB">≤ 0.50</output><span class="help">距离越低越相似；0.50 是实测后的参考线，不是概率。</span></div><div class="comparison" id="comparison"><div class="dial" id="dial"><b id="scoreB">--</b></div><div><div class="verdict" id="verdict"></div><div class="detail" id="detail"></div></div></div><button class="primary" id="compareBtn" disabled><span>核对两张脸</span></button></div>
 <div class="notice"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v4M10 6.2v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>特征距离不是“同一人”的概率，也不能证明身份；年龄变化、姿态、遮挡和光线都会影响结果。</span></div>
@@ -163,6 +166,8 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 .camBtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .camBtn{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:white;font-size:11px;font-weight:650;color:var(--ink);cursor:pointer;transition:.15s}
 .camBtn:hover{border-color:var(--green);color:var(--green)}
+.camVideo{width:100%;max-width:320px;border-radius:12px;border:1px solid var(--line);display:none;transform:scaleX(-1)}
+.camMsg{font-size:10px;color:#8a9690;align-self:center}
 </style>
 <div class="panel" id="funPanel">
 <div class="grid">
@@ -464,6 +469,58 @@ $("camShot").onclick=function(){
     $("funStatus").textContent="拍照完成，点“开始分析我的脸”";
   },"image/jpeg",.92);
 };
+})();
+// ===== 通用摄像头拍照：目标照片(T) / 核对照片A(A) / 核对照片B(B) =====
+(function(){
+const $=function(id){return document.getElementById(id)};
+let active=null; // 当前打开的摄像头信息（同时只允许一个）
+function stopAll(){
+  if(!active)return;
+  active.stream.getTracks().forEach(function(t){t.stop()});
+  const v=$(active.v);v.srcObject=null;v.style.display="none";
+  $(active.o).style.display="inline-flex";$(active.s).style.display="none";$(active.x).style.display="none";
+  active=null;
+}
+function setupCam(suffix,inputId){
+  const vId="camVideo"+suffix,oId="camOpen"+suffix,sId="camShot"+suffix,xId="camStop"+suffix,mId="camMsg"+suffix;
+  // 打开摄像头（需 HTTPS 环境）
+  $(oId).onclick=async function(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$(mId).textContent="当前环境不支持摄像头（需 HTTPS），请用本地上传。";return}
+    try{
+      stopAll();
+      const stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"},audio:false});
+      active={stream:stream,v:vId,o:oId,s:sId,x:xId};
+      const v=$(vId);v.srcObject=stream;v.style.display="block";
+      $(oId).style.display="none";$(sId).style.display="inline-flex";$(xId).style.display="inline-flex";
+      $(mId).textContent="对准后点“拍一张”";
+    }catch(e){
+      $(mId).textContent=e.name==="NotAllowedError"?"权限被拒绝，请在浏览器地址栏允许摄像头后重试":"未检测到可用摄像头";
+    }
+  };
+  $(xId).onclick=stopAll;
+  // 拍一张：截取视频帧（镜像），伪装成“选择的文件”交给现有上传流程
+  $(sId).onclick=function(){
+    const v=$(vId);
+    if(!active||!v.videoWidth){$(mId).textContent="摄像头还没准备好，等画面出现后再拍。";return}
+    const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+    const ctx=c.getContext("2d");
+    ctx.translate(c.width,0);ctx.scale(-1,1);
+    ctx.drawImage(v,0,0);
+    c.toBlob(function(blob){
+      if(!blob){$(mId).textContent="拍照失败，请重试。";return}
+      stopAll();
+      const dt=new DataTransfer();
+      dt.items.add(new File([blob],"camera.jpg",{type:"image/jpeg"}));
+      const input=$(inputId);
+      input.files=dt.files;
+      input.dispatchEvent(new Event("change"));
+      $(mId).textContent="拍照完成，已作为这张照片使用";
+    },"image/jpeg",.92);
+  };
+}
+setupCam("T","targetInput");
+setupCam("A","inputA");
+setupCam("B","inputB");
 })();
 </script>
 </body></html>
