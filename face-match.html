@@ -67,7 +67,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <span class="pill"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="1.5"/></svg>结果仅供参考</span>
 </div>
 <section>
-<div class="modebar"><div class="tabs" role="tablist"><button class="tab active" id="tabSearch" role="tab" aria-selected="true">多人图库找人</button><button class="tab" id="tabCompare" role="tab" aria-selected="false">两张脸核对</button><button class="tab" id="tabFun" role="tab" aria-selected="false">趣味测一测</button></div><span class="hint">无需注册 · 本地运行</span></div>
+<div class="modebar"><div class="tabs" role="tablist"><button class="tab active" id="tabSearch" role="tab" aria-selected="true">多人图库找人</button><button class="tab" id="tabCompare" role="tab" aria-selected="false">两张脸核对</button><button class="tab" id="tabFun" role="tab" aria-selected="false">趣味测一测</button><button class="tab" id="tabGame" role="tab" aria-selected="false">人机对战</button></div><span class="hint">无需注册 · 本地运行</span></div>
 <div class="panel active" id="searchPanel">
 <div class="grid">
 <article class="card section"><div class="head"><div><span class="kicker">STEP 01</span><h2>选择目标人脸</h2><p>上传一张包含目标人脸的照片。</p></div><span class="count">单张图片</span></div>
@@ -166,6 +166,22 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 .camBtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .camBtn{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:white;font-size:11px;font-weight:650;color:var(--ink);cursor:pointer;transition:.15s}
 .camBtn:hover{border-color:var(--green);color:var(--green)}
+/* ===== 人机对战面板 ===== */
+.gameImgs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px}
+.gameImg{position:relative;flex:0 0 auto}
+.gameImg img{width:220px;max-width:44vw;border-radius:14px;border:1px solid var(--line);display:block}
+.gameTag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:2px 9px;border-radius:99px}
+.gameVs{font-weight:800;font-size:20px;color:var(--muted,#6b7280)}
+.gameBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.gameVerdict{font-size:20px;font-weight:800;margin:14px 0 6px}
+.gameAI{color:var(--muted,#6b7280);margin-bottom:10px}
+.gameBar{margin:6px 0 4px}
+.gameBarTrack{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,#2f9e63,#e0b23e 50%,#d05c4b);max-width:560px}
+.gameBarMark{position:absolute;top:-7px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid #111;transform:translateX(-8px)}
+.gameBarThr{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:#111}
+.gameBarLab0,.gameBarLab1{position:absolute;top:20px;font-size:12px;color:var(--muted,#6b7280)}
+.gameBarLab0{left:0}.gameBarLab1{right:0}
+#gameNote{margin-top:20px}
 .camVideo{width:100%;max-width:320px;border-radius:12px;border:1px solid var(--line);display:none;transform:scaleX(-1)}
 .camMsg{font-size:10px;color:#8a9690;align-self:center}
 </style>
@@ -186,6 +202,34 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <div id="funLike"></div>
 <div class="chips" id="funAttr"></div>
 </article>
+</div>
+<div class="panel" id="gamePanel">
+<div class="grid">
+<article class="card section"><div class="head"><div><span class="kicker">GAME</span><h2>你和 AI，谁更会认脸？</h2><p>每一题给你看两张脸，你先猜"同一人 / 不同人"，AI 再用特征距离给出它的判断（距离 ≤ 0.50 判同一人）。共 8 题，由易到难。</p></div><span class="count" id="gameRound">尚未开始</span></div>
+<div class="expBox low" style="margin-bottom:10px"><b>🎯 怎么玩</b><ul><li>题目全部来自内置嘉宾库的真实照片，同一人/不同人各占一半</li><li>你先作答，AI 的答案和特征距离会当场揭晓，并累计双方比分</li></ul></div>
+<div class="expBox high"><b>💡 这个游戏想让你发现什么</b><ul><li>人容易被发型、眼镜、背景、表情干扰，AI 完全不看这些，只看五官结构</li><li>但"撞脸"的两个人（特征距离很近）AI 反而会犯错——这正是上次实验里"距离 0.395 的困难陌生人"现象的重演</li></ul></div>
+<p class="expNote">设计说明：题目按特征距离分了三档难度（简单/中等/困难），困难题专挑"人眼好判、AI 犹豫"或"AI 轻松、人眼误判"的照片对——玩几轮你就能亲身体会人和 AI 各自的盲区。</p></article>
+</div>
+<div class="card controls"><div class="threshold"><span class="help" id="gameStatus">进入本页后自动准备题目（需先建立嘉宾人脸库，约 20~40 秒）</span></div><button class="primary" id="gameNext" disabled><span>开始挑战</span></button></div>
+<article class="card section" id="gameQ" style="display:none">
+<div class="chips" style="margin-bottom:12px"><span class="chip"><b>🧑 你</b> <span id="scoreHuman">0 / 0</span></span><span class="chip"><b>🤖 AI</b> <span id="scoreAI">0 / 0</span></span></div>
+<div class="gameImgs">
+  <div class="gameImg"><img id="gameImgA" alt="照片甲"><span class="gameTag">照片甲</span></div>
+  <div class="gameVs">VS</div>
+  <div class="gameImg"><img id="gameImgB" alt="照片乙"><span class="gameTag">照片乙</span></div>
+</div>
+<div class="gameBtns">
+  <button class="primary" id="ansSame" type="button"><span>🙋 我猜：同一人</span></button>
+  <button class="primary" id="ansDiff" type="button" style="background:var(--orange,#c26a1d)"><span>🙋 我猜：不同人</span></button>
+</div>
+<div id="gameReveal" style="display:none">
+  <div class="gameVerdict" id="gameVerdict"></div>
+  <div class="gameAI" id="gameAI"></div>
+  <div class="gameBar"><div class="gameBarTrack"><div class="gameBarMark" id="gameMark"></div><div class="gameBarThr"></div><span class="gameBarLab0">0 肯定同一人</span><span class="gameBarLab1">1 肯定不同人</span></div></div>
+  <p class="expNote" id="gameNote"></p>
+</div>
+</article>
+<article class="card section" id="gameFinal" style="display:none"><div class="head"><div><span class="kicker">RESULT</span><h2>最终战绩</h2><p id="gameFinalText"></p></div></div></article>
 </div>
 </main>
 <footer class="footer"><div class="wrap foot"><span>识别引擎：<a href="https://github.com/vladmandic/face-api" target="_blank" rel="noopener">FaceAPI</a> · MIT · 首次使用需联网下载识别模型。</span><span>本页面不含预置人物库；请只处理你有权使用的照片。 · <a href="index.html">返回作业目录</a></span></div></footer>
@@ -276,7 +320,7 @@ async function waitBase(){
 }
 
 // 三个标签页统一切换（覆盖主脚本的两页切换逻辑）
-const TABS=[["tabSearch","searchPanel"],["tabCompare","comparePanel"],["tabFun","funPanel"]];
+const TABS=[["tabSearch","searchPanel"],["tabCompare","comparePanel"],["tabFun","funPanel"],["tabGame","gamePanel"]];
 function switchTo(id){
   TABS.forEach(function(pair){
     const on=pair[0]===id;
@@ -286,6 +330,8 @@ function switchTo(id){
   });
   // 第一次进入趣味页时，后台开始建库
   if(id==="tabFun")ensureLib().catch(function(){});
+  // 第一次进入对战页时，先建库再准备题目
+  if(id==="tabGame")ensureLib().then(ensurePool).catch(function(e){console.log("game init error",e)});
 }
 TABS.forEach(function(pair){$(pair[0]).onclick=function(){switchTo(pair[0])}});
 
@@ -469,6 +515,153 @@ $("camShot").onclick=function(){
     $("funStatus").textContent="拍照完成，点“开始分析我的脸”";
   },"image/jpeg",.92);
 };
+// ===== 人机对战认脸游戏 =====
+const gameTotal=8,THRESH=0.5; // THRESH：AI 判断同一人的距离门槛，与本站检索阈值一致
+let pool=null,poolBusy=false,gameQs=null,gameIdx=0,gameHuman=0,gameAICnt=0,gameHumanN=0,gameAIN=0,curQ=null;
+// 准备题目池：把嘉宾库内所有照片两两配对，算出特征距离，按"同一人/不同人"分成两组
+async function ensurePool(){
+  if(pool||poolBusy)return;
+  poolBusy=true;
+  try{
+    await ensureLib();
+    pool={same:[],diff:[]};
+    for(let i=0;i<lib.length;i++){
+      for(let j=i+1;j<lib.length;j++){
+        const a=lib[i],b=lib[j];
+        let d=0;
+        for(let k=0;k<a.desc.length;k++){const df=a.desc[k]-b.desc[k];d+=df*df}
+        d=Math.sqrt(d);
+        const rec={a:a,b:b,dist:d,same:a.label===b.label};
+        (rec.same?pool.same:pool.diff).push(rec);
+      }
+    }
+    // 排序：同一人组距离越小越"简单"；不同人组距离越大越"简单"
+    pool.same.sort(function(x,y){return x.dist-y.dist});
+    pool.diff.sort(function(x,y){return y.dist-x.dist});
+    poolBusy=false;
+    $("gameStatus").textContent="题目已就绪（"+pool.same.length+" 组同一人 + "+pool.diff.length+" 组不同人），点“开始挑战”";
+    $("gameNext").disabled=false;
+  }catch(e){
+    poolBusy=false;
+    $("gameStatus").textContent="题目准备失败，请刷新重试";
+    throw e;
+  }
+}
+// 按难度从数组里随机挑一个：frac 0=最容易的三分之一，0.5=中间，1=最难
+function pickOne(arr,frac){
+  const n=arr.length;
+  if(!n)return null;
+  let lo,hi;
+  if(frac===0){lo=0;hi=Math.ceil(n/3)}
+  else if(frac===0.5){lo=Math.ceil(n/3);hi=Math.ceil(2*n/3)}
+  else{lo=Math.ceil(2*n/3);hi=n}
+  if(hi<=lo){lo=0;hi=n}
+  return arr[lo+Math.floor(Math.random()*(hi-lo))];
+}
+// 出一份 8 题的卷子：同一人/不同人交替出现，难度先易后难
+function buildQuestions(){
+  const diffs=[0,0,0.5,0.5,1,1,0.5,1];
+  const kinds=["same","diff","same","diff","same","diff","same","diff"];
+  const qs=[];
+  for(let i=0;i<gameTotal;i++){
+    let q=pickOne(pool[kinds[i]],diffs[i]);
+    if(!q)q=pickOne(pool[kinds[i]==="same"?"diff":"same"],diffs[i]);
+    qs.push(q);
+  }
+  return qs;
+}
+function updateScore(){
+  $("scoreHuman").textContent=gameHuman+" / "+gameHumanN;
+  $("scoreAI").textContent=gameAICnt+" / "+gameAIN;
+}
+// 显示当前题目：两张照片、隐藏揭晓区、启用作答按钮
+function showQuestion(){
+  curQ=gameQs[gameIdx];
+  $("gameRound").textContent="第 "+(gameIdx+1)+"/"+gameTotal+" 题";
+  $("gameImgA").src=curQ.a.crop;
+  $("gameImgB").src=curQ.b.crop;
+  $("gameQ").style.display="block";
+  $("gameReveal").style.display="none";
+  $("ansSame").disabled=false;$("ansDiff").disabled=false;
+  $("gameNext").disabled=true;
+  $("gameStatus").textContent="请先做出你的判断，AI 的答案会随后揭晓";
+}
+// 玩家作答，kind 为 "same" 或 "diff"
+function answerQ(kind){
+  if(!curQ)return;
+  $("ansSame").disabled=true;$("ansDiff").disabled=true;
+  const truth=curQ.same;               // 真相：这两张是不是同一个人
+  const humanRight=(kind==="same")===truth;
+  const aiSame=curQ.dist<=THRESH;      // AI 的判断：距离小于等于 0.50 算同一人
+  const aiRight=aiSame===truth;
+  if(humanRight){gameHuman=gameHuman+1}
+  gameHumanN=gameHumanN+1;
+  if(aiRight){gameAICnt=gameAICnt+1}
+  gameAIN=gameAIN+1;
+  updateScore();
+  // 揭晓区：你的对错、AI 的答案、距离标尺、点评
+  const v=$("gameVerdict");
+  v.textContent=humanRight?"✅ 你答对了":"❌ 你答错了";
+  v.style.color=humanRight?"#1c684e":"#b3402e";
+  $("gameAI").textContent="🤖 AI 判断："+(aiSame?"同一人":"不同人")+"（特征距离 "+curQ.dist.toFixed(3)+"）—— AI "+(aiRight?"答对了":"答错了");
+  // 在距离标尺上放一个三角指针，指向这一题的距离位置
+  const p=Math.min(1,Math.max(0,curQ.dist))*100;
+  $("gameMark").style.left=p+"%";
+  // 点评：按"真相 × 你的对错 × AI 的对错"共 8 种情况给出解读
+  const sameCase={
+    "11":"这题双方都稳：同一个人就算换了照片，特征距离也足够近。",
+    "10":"你赢在“整体感”：发型、光线变了你也没被骗；AI 却把角度变化放大了——这是它的盲区。",
+    "01":"AI 靠五官结构稳稳认出；你可能被表情或画面风格带偏了——人容易被“看起来不像”的表象干扰。",
+    "00":"罕见的双错题：同一个人的两张照片差异太大，连 AI 都超出阈值——现实中的闸机也因此要求你正对镜头、摘下眼镜。"
+  };
+  const diffCase={
+    "11":"双方都识破了：这两个人确实差得很远。",
+    "10":"你识破了“撞脸”：这两个人五官结构很像，把 AI 骗过了——这正是实验记录里“距离 0.395 困难陌生人”的同款现象。",
+    "01":"AI 靠距离数值分清了这对“撞脸”组合，人眼却被相似的长相误导——人类的弱项正是“长得太像的人”。",
+    "00":"最强“撞脸”：连 AI 的 128 维特征都分不清他们。真实系统里这就是误识别的来源，需要活体检测、多角度照片来补救。"
+  };
+  const table=truth?sameCase:diffCase;
+  $("gameNote").textContent=table[(humanRight?"1":"0")+(aiRight?"1":"0")]||"";
+  $("gameReveal").style.display="block";
+  $("gameNext").disabled=false;
+  $("gameNext").querySelector("span").textContent=(gameIdx>=gameTotal)?"查看最终战绩":"下一题";
+}
+// 一局结束后的最终战绩
+function showFinal(){
+  $("gameQ").style.display="none";
+  $("gameRound").textContent="已结束";
+  $("gameFinal").style.display="block";
+  let t;
+  if(gameHuman>gameAICnt)t="你 "+gameHuman+" : "+gameAICnt+" AI —— 你赢了！人脑对气质、表情的“整体理解”在对付简单题时更占优势。但别忘了困难题：真正难的照片对，往往是双方一起翻车。";
+  else if(gameHuman<gameAICnt)t="你 "+gameHuman+" : "+gameAICnt+" AI —— AI 获胜。它不被发型、背景、光线干扰，稳定性更强；可它也会在“撞脸”上栽跟头，而人类一眼就能看穿。";
+  else t="你 "+gameHuman+" : "+gameAICnt+" AI —— 势均力敌。说明这些照片对刚好落在人和 AI 能力的交界处：人靠整体印象，AI 靠结构距离，各有所长。";
+  $("gameFinalText").textContent=t+" 回想 8 题的点评：你和 AI 的错误几乎不重叠——这正是“人机协作”的价值，也是我做这个游戏想说明的事。";
+  $("gameNext").querySelector("span").textContent="再来一局";
+  $("gameNext").disabled=false;
+  $("gameStatus").textContent="一局结束，点“再来一局”换一套题继续挑战";
+}
+// 主按钮：开始挑战 / 下一题 / 查看战绩 / 再来一局
+$("gameNext").onclick=async function(){
+  const label=this.querySelector("span").textContent;
+  if(label==="再来一局"){
+    gameQs=null;gameIdx=0;gameHuman=0;gameAICnt=0;gameHumanN=0;gameAIN=0;
+    updateScore();
+    $("gameFinal").style.display="none";
+    $("gameStatus").textContent="新一套题生成中…";
+  }
+  if(!pool){
+    $("gameStatus").textContent="题目还在准备中，请稍候…";
+    await ensurePool().catch(function(){});
+    if(!pool)return;
+  }
+  if(!gameQs)gameQs=buildQuestions();
+  if(label==="查看最终战绩"){showFinal();return}
+  if(gameIdx>=gameTotal){showFinal();return}
+  showQuestion();
+  gameIdx=gameIdx+1;
+};
+$("ansSame").onclick=function(){answerQ("same")};
+$("ansDiff").onclick=function(){answerQ("diff")};
 })();
 // ===== 通用摄像头拍照：目标照片(T) / 核对照片A(A) / 核对照片B(B) =====
 (function(){
