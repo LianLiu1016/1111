@@ -158,12 +158,18 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 .chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:#f2f6f4;border:1px solid var(--line);font-size:11px;font-weight:600}
 .chip b{color:var(--green)}
 #funPrev{max-width:150px;max-height:150px;border-radius:12px;border:1px solid var(--line);display:none;margin-top:10px}
+.camBox{margin-top:10px}
+#camVideo{width:100%;max-width:320px;border-radius:12px;border:1px solid var(--line);display:none;transform:scaleX(-1)}
+.camBtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.camBtn{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:white;font-size:11px;font-weight:650;color:var(--ink);cursor:pointer;transition:.15s}
+.camBtn:hover{border-color:var(--green);color:var(--green)}
 </style>
 <div class="panel" id="funPanel">
 <div class="grid">
 <article class="card section"><div class="head"><div><span class="kicker">FUN 01</span><h2>上传你的自拍照</h2><p>单张清晰正脸效果最好。照片只在你的浏览器里分析，不会上传到任何服务器。</p></div><span class="count">单张图片</span></div>
 <label class="drop" id="dropFun"><input class="hidden" id="funInput" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">拖入自拍，或点击选择</b><span class="usub">JPG、PNG、WEBP；正脸、光线充足</span><span class="action">选择我的照片</span></span></label>
 <img id="funPrev" alt="我的自拍预览">
+<div class="camBox"><video id="camVideo" autoplay playsinline muted></video><div class="camBtns"><button class="camBtn" id="camOpen" type="button">📷 打开摄像头拍照</button><button class="primary" id="camShot" type="button" style="display:none"><span>拍一张</span></button><button class="camBtn" id="camStop" type="button" style="display:none">关闭摄像头</button></div></div>
 <div class="privacy"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 4 5v4.4c0 4 2.4 6.7 6 8.1 3.6-1.4 6-4.1 6-8.1V5l-6-2.5Z" stroke="currentColor" stroke-width="1.5"/></svg><span>本功能同样完全本地运行，关闭页面后立即清除。</span></div></article>
 <article class="card section"><div class="head"><div><span class="kicker">PLAY</span><h2>这个板块能玩什么？</h2><p>两个基于同一套人脸特征的趣味功能，与"找人 / 核对"共用底层模型。</p></div></div>
 <div class="expBox low" style="margin-bottom:10px"><b>🔍 我最像谁</b><ul><li>页面内置了 5 位嘉宾的人脸特征库（15 张照片，首次使用时自动在本地建立）</li><li>上传自拍后按特征距离排序，告诉你和哪 3 位最像、像到什么程度</li></ul></div>
@@ -415,6 +421,49 @@ const df=$("dropFun");
 df.ondragover=function(e){e.preventDefault();df.style.borderColor="#1c684e"};
 df.ondragleave=function(){df.style.borderColor=""};
 df.ondrop=function(e){e.preventDefault();df.style.borderColor="";const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){funFile=f;funUrl=URL.createObjectURL(f);const pv=$("funPrev");pv.src=funUrl;pv.style.display="block";$("funBtn").disabled=false}};
+// ===== 摄像头拍照功能 =====
+let camStream=null;
+// 打开摄像头（需要 HTTPS 环境；用户拒绝权限时给出提示）
+$("camOpen").onclick=async function(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $("funStatus").textContent="当前环境不支持摄像头（网页需在 HTTPS 下打开），请改用上传照片。";return;
+  }
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"},audio:false});
+    const v=$("camVideo");v.srcObject=camStream;v.style.display="block";
+    $("camOpen").style.display="none";$("camShot").style.display="inline-flex";$("camStop").style.display="inline-flex";
+    $("funStatus").textContent="摄像头已打开，正对镜头后点“拍一张”";
+  }catch(e){
+    $("funStatus").textContent="无法打开摄像头："+(e.name==="NotAllowedError"?"权限被拒绝，请在浏览器地址栏允许摄像头后重试":"未检测到可用摄像头");
+  }
+};
+// 关闭摄像头并释放资源
+function stopCam(){
+  if(camStream){camStream.getTracks().forEach(function(t){t.stop()});camStream=null}
+  const v=$("camVideo");v.srcObject=null;v.style.display="none";
+  $("camOpen").style.display="inline-flex";$("camShot").style.display="none";$("camStop").style.display="none";
+}
+$("camStop").onclick=stopCam;
+// 拍一张：截取当前视频帧（镜像，与预览画面一致），转成图片走分析流程
+$("camShot").onclick=function(){
+  const v=$("camVideo");
+  if(!camStream||!v.videoWidth){$("funStatus").textContent="摄像头还没准备好，等画面出现后再拍。";return}
+  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+  const ctx=c.getContext("2d");
+  ctx.translate(c.width,0);ctx.scale(-1,1); // 水平镜像，让照片和用户看到的自己一致
+  ctx.drawImage(v,0,0);
+  c.toBlob(function(blob){
+    if(!blob){$("funStatus").textContent="拍照失败，请重试。";return}
+    if(funUrl)URL.revokeObjectURL(funUrl);
+    funFile=new File([blob],"camera.jpg",{type:"image/jpeg"});
+    funUrl=URL.createObjectURL(blob);
+    const pv=$("funPrev");pv.src=funUrl;pv.style.display="block";
+    $("funBtn").disabled=false;
+    $("funOut").style.display="none";
+    stopCam();
+    $("funStatus").textContent="拍照完成，点“开始分析我的脸”";
+  },"image/jpeg",.92);
+};
 })();
 </script>
 </body></html>
