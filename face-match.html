@@ -142,7 +142,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <article class="card compare section"><div class="head"><div><span class="kicker">IMAGE B</span><h2>第二张照片</h2><p>选择要核对的另一张人脸。</p></div></div><label class="drop" id="dropB"><input class="hidden" id="inputB" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">拖入照片，或点击选择</b><span class="usub">JPG、PNG、WEBP；请选择清晰、完整的单人脸照片</span><span class="action">选择照片 B</span></span></label>
 <div class="camBox"><video class="camVideo" id="camVideoB" autoplay playsinline muted></video><div class="camBtns"><button type="button" class="camBtn" id="camOpenB">📷 摄像头拍照</button><button type="button" class="primary" id="camShotB" style="display:none"><span>拍一张</span></button><button type="button" class="camBtn" id="camStopB" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgB"></span></div></div></article>
 </div>
-<div class="card comparefoot"><div class="threshold"><label for="thresholdB">参考距离</label><input id="thresholdB" type="range" min="35" max="80" value="50"><output id="thresholdOutB">≤ 0.50</output><span class="help">距离越低越相似；0.50 是实测后的参考线，不是概率。</span></div><div class="comparison" id="comparison"><div class="dial" id="dial"><b id="scoreB">--</b></div><div><div class="verdict" id="verdict"></div><div class="detail" id="detail"></div></div></div><button class="primary" id="compareBtn" disabled><span>核对两张脸</span></button></div>
+<div class="card comparefoot"><div class="threshold"><label for="thresholdB">参考距离</label><input id="thresholdB" type="range" min="35" max="80" value="50"><output id="thresholdOutB">≤ 0.50</output><span class="help">距离越低越相似；0.50 是实测后的参考线，不是概率。</span></div><div class="comparison" id="comparison"><div class="dial" id="dial"><b id="scoreB">--</b></div><div><div class="verdict" id="verdict"></div><div class="detail" id="detail"></div></div></div><div class="readBox" id="readBox" style="display:none"><b>📖 这个数字说明了什么？</b><div id="readBody"></div></div><button class="primary" id="compareBtn" disabled><span>核对两张脸</span></button></div>
 <div class="notice"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v4M10 6.2v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>特征距离不是“同一人”的概率，也不能证明身份；年龄变化、姿态、遮挡和光线都会影响结果。</span></div>
 </div>
 </div></section>
@@ -182,6 +182,12 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 .gameBarLab0,.gameBarLab1{position:absolute;top:20px;font-size:12px;color:var(--muted,#6b7280)}
 .gameBarLab0{left:0}.gameBarLab1{right:0}
 #gameNote{margin-top:20px}
+/* ===== 核对结果解读块 ===== */
+.readBox{margin-top:14px;padding:12px 16px;border:1px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.55);max-width:640px}
+.readBox>b{display:block;margin-bottom:6px}
+.readBox .readMain{margin:4px 0 10px;font-weight:600}
+.readBox ul{margin:0;padding-left:18px;color:var(--muted,#6b7280);font-size:13px;display:grid;gap:5px}
+.comparison:not(.show)+.readBox{display:none!important}
 .camVideo{width:100%;max-width:320px;border-radius:12px;border:1px solid var(--line);display:none;transform:scaleX(-1)}
 .camMsg{font-size:10px;color:#8a9690;align-self:center}
 </style>
@@ -280,7 +286,7 @@ $("targetInput").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>M
 $("galleryInput").onchange=e=>{addGallery(e.target.files);e.target.value=""};
 $("inputA").onchange=e=>{pairInput("A",e.target.files[0]);e.target.value=""};$("inputB").onchange=e=>{pairInput("B",e.target.files[0]);e.target.value=""};
 $("threshold").oninput=function(){const label="≤ "+(Number(this.value)/100).toFixed(2);$("thresholdOut").value=label;$("thresholdB").value=this.value;$("thresholdOutB").value=label;if(S.results.length)renderResults(S.results)};
-$("thresholdB").oninput=function(){$("threshold").value=this.value;const label="≤ "+(Number(this.value)/100).toFixed(2);$("thresholdOut").value=label;$("thresholdOutB").value=label;if(S.compareScore!==null){const t=threshold(),ok=S.compareScore<=t;$("dial").classList.toggle("good",ok);$("verdict").textContent=ok?"在参考距离内":"超出参考距离";$("detail").textContent="欧氏距离 "+S.compareScore.toFixed(3)+" · 参考线 ≤ "+t.toFixed(2)+"。距离越低越相似；这不是概率。"}};
+$("thresholdB").oninput=function(){$("threshold").value=this.value;const label="≤ "+(Number(this.value)/100).toFixed(2);$("thresholdOut").value=label;$("thresholdOutB").value=label;if(S.compareScore!==null){const t=threshold(),ok=S.compareScore<=t;$("dial").classList.toggle("good",ok);$("verdict").textContent=ok?"在参考距离内":"超出参考距离";$("detail").textContent="欧氏距离 "+S.compareScore.toFixed(3)+" · 参考线 ≤ "+t.toFixed(2)+"。距离越低越相似；这不是概率。";updateRead(S.compareScore,t)}};
 ["targetDrop","galleryDrop","dropA","dropB"].forEach(id=>{const box=$(id);box.ondragover=e=>{e.preventDefault();box.style.borderColor="#1c684e"};box.ondragleave=()=>box.style.borderColor="";box.ondrop=e=>{e.preventDefault();box.style.borderColor="";const f=Array.from(e.dataTransfer.files||[]);if(id==="galleryDrop")addGallery(f);else if(f[0]&&id==="targetDrop"){const dt=new DataTransfer();dt.items.add(f[0]);$("targetInput").files=dt.files;$("targetInput").dispatchEvent(new Event("change"))}else if(f[0])pairInput(id==="dropA"?"A":"B",f[0])}});
 $("searchBtn").onclick=async function(){const btn=this;busy(btn,true,"正在分析照片…");$("empty").style.display="grid";$("empty").querySelector("b").textContent="正在识别人脸";$("empty").querySelector("span").textContent="首次加载模型可能需要一点时间。";try{
  if(!S.targetFaces.length){S.targetFaces=await analyze(S.target.file,S.target.url);if(!S.targetFaces.length)throw Error("目标照片中没有检测到人脸，请更换清晰的正面照片。");const sel=$("facePick");sel.innerHTML="";S.targetFaces.forEach((f,i)=>{const op=document.createElement("option");op.value=i;op.textContent="人脸 "+(i+1);sel.appendChild(op)});$("facePickWrap").style.display=S.targetFaces.length>1?"block":"none"}
@@ -289,7 +295,30 @@ $("searchBtn").onclick=async function(){const btn=this;busy(btn,true,"正在分�
  if(!items.length)throw Error("候选照片中没有检测到人脸，请检查清晰度。");
  renderResults(items.map(it=>({name:it.name,crop:it.crop,score:distance(target.embedding,it.embedding)})).sort((a,b)=>a.score-b.score));status("人脸模型已就绪",true)
  }catch(err){$("empty").querySelector("b").textContent="暂时无法完成识别";$("empty").querySelector("span").textContent=err.message||"请检查照片或网络连接后重试。";toast(err.message||"处理失败。");status(S.api?"模型已就绪":"模型待加载",!!S.api)}finally{busy(btn,false,"开始搜索图库");searchReady()}};
-$("compareBtn").onclick=async function(){const btn=this;busy(btn,true,"正在核对…");$("comparison").classList.remove("show");try{const a=await analyze(S.a.file,S.a.url),b=await analyze(S.b.file,S.b.url);if(!a.length)throw Error("第一张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(a.length>1)throw Error("第一张照片检测到多张脸，请换单人照片或先裁剪后重试。");if(!b.length)throw Error("第二张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(b.length>1)throw Error("第二张照片检测到多张脸，请换单人照片或先裁剪后重试。");const score=distance(a[0].embedding,b[0].embedding),t=Number($("thresholdB").value)/100,ok=score<=t;S.compareScore=score;$("scoreB").textContent=score.toFixed(3);$("dial").classList.toggle("good",ok);$("verdict").textContent=ok?"在参考距离内":"超出参考距离";$("detail").textContent="欧氏距离 "+score.toFixed(3)+" · 参考线 ≤ "+t.toFixed(2)+"。距离越低越相似；这不是概率。";$("comparison").classList.add("show");status("人脸模型已就绪",true)}catch(err){toast(err.message||"处理失败，请重试。")}finally{busy(btn,false,"核对两张脸");compareReady()}};
+// 结果解读：根据距离数值和阈值，生成"说明了什么"的三层解读
+function updateRead(score,t){
+  const box=$("readBox");if(!box)return;
+  box.style.display="block";
+  // 第一层：身份判断（结合绝对区间和阈值线）
+  let main;
+  if(score<=0.35)main="✅ 强信号同一人：两张脸的特征高度接近，基本可以放心判定为同一个人。";
+  else if(score<=0.45)main="✅ 大概率同一人：特征接近，但两张照片的姿态、光线或表情差异比较明显。";
+  else if(score<=t)main="🤔 倾向同一人，但处于“犹豫区间”：距离贴近判定线。两张照片角度差异大时会推高距离，属正常现象；不过“撞脸的陌生人”也可能落到这个区间（本站实测最近的一位陌生人是 0.395），重要场合建议再拍一对正面照确认。";
+  else if(score<=0.60)main="🤔 倾向不同人，但贴近判定线：这组照片可能是“撞脸”组合。建议两人都用端正正面、光线均匀的照片各重拍一张再测一次。";
+  else main="❌ 基本可以确定不是同一个人：特征差异明显，一般不会由光线或角度造成。";
+  // 第二层：这个数字本身是什么
+  const tips=[
+    "距离不是概率：读数 "+score.toFixed(3)+" 不代表“"+(score*100).toFixed(1)+"% 像”。它是两张脸的 128 维特征向量之间的直线距离，数值只用于相对比较，越近越像。",
+    "本站实测参照：同一人不同照片的距离大多在 0.20~0.45；“长得像的陌生人”最近到过 0.395；普通陌生人普遍在 0.56 以上。你的读数可以对照这三段，判断它落在哪个区域。",
+    "想让读数更稳：两张都用端正正面、光线均匀的照片。同一人在这种条件下通常降到 0.3 以内；姿态差异大（低头、侧脸）是读数偏高最常见的原因。"
+  ];
+  const body=$("readBody");body.innerHTML="";
+  const p=document.createElement("p");p.className="readMain";p.textContent=main;body.appendChild(p);
+  const ul=document.createElement("ul");
+  tips.forEach(function(s){const li=document.createElement("li");li.textContent=s;ul.appendChild(li)});
+  body.appendChild(ul);
+}
+$("compareBtn").onclick=async function(){const btn=this;busy(btn,true,"正在核对…");$("comparison").classList.remove("show");try{const a=await analyze(S.a.file,S.a.url),b=await analyze(S.b.file,S.b.url);if(!a.length)throw Error("第一张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(a.length>1)throw Error("第一张照片检测到多张脸，请换单人照片或先裁剪后重试。");if(!b.length)throw Error("第二张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(b.length>1)throw Error("第二张照片检测到多张脸，请换单人照片或先裁剪后重试。");const score=distance(a[0].embedding,b[0].embedding),t=Number($("thresholdB").value)/100,ok=score<=t;S.compareScore=score;$("scoreB").textContent=score.toFixed(3);$("dial").classList.toggle("good",ok);$("verdict").textContent=ok?"在参考距离内":"超出参考距离";$("detail").textContent="欧氏距离 "+score.toFixed(3)+" · 参考线 ≤ "+t.toFixed(2)+"。距离越低越相似；这不是概率。";updateRead(score,t);$("comparison").classList.add("show");status("人脸模型已就绪",true)}catch(err){toast(err.message||"处理失败，请重试。")}finally{busy(btn,false,"核对两张脸");compareReady()}};
 window.addEventListener("beforeunload",()=>{revoke(S.target);S.gallery.forEach(revoke);revoke(S.a);revoke(S.b)});
 })();
 </script>
