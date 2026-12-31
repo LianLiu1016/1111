@@ -245,7 +245,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 </div>
 <!-- ===== 人脸星系图面板 ===== -->
 <style>
-#galaxyCanvas{width:100%;max-width:700px;display:block;border:1px solid var(--line);border-radius:14px;background:#101d33}
+#galaxyCanvas{width:100%;max-width:760px;display:block;border:1px solid var(--line);border-radius:14px}
 .galLegend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
 .galLegend span{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
 .galLegend i{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -259,7 +259,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <div class="grid">
 <article class="card section"><div class="head"><div><span class="kicker">GALAXY</span><h2>人脸星系图</h2><p>把每个人 128 维的特征向量压到一张平面图上——这就是 AI 眼里的“人脸宇宙”。同一人的照片会自动抱团成一个“星系”。</p></div><span class="count">打开即画</span></div>
 <div class="expBox low" style="margin-bottom:10px"><b>🪐 这张图是怎么来的</b><ul><li>特征向量的 128 个数字太抽象，人眼没法直接看懂，我用 <b>PCA（主成分分析）</b>找出“差异最大的两个方向”，把 128 维投影成平面上的一个点</li><li>坐标轴本身没有含义，<b>点与点的远近</b>才是重点：离得越近，AI 觉得越像</li><li>嘉宾特征直接用网页里内置的数据（和人对战同一份），纯本地计算，打开即画，不需要下载模型</li></ul></div>
-<div class="galWrap"><canvas id="galaxyCanvas" width="700" height="430"></canvas></div>
+<div class="galWrap"><canvas id="galaxyCanvas" width="760" height="480"></canvas></div>
 <div class="galLegend" id="galLegend"></div>
 </article>
 <article class="card section"><div class="head"><div><span class="kicker">YOU</span><h2>你在星系图的哪里？</h2><p>上传或拍一张自拍，AI 算出你的特征向量，投影成一颗“星”画进图里，并告诉你离哪位嘉宾最近。</p></div></div>
@@ -692,7 +692,7 @@ function buildGalaxy(){
   // 4. 幂迭代法：反复用矩阵乘一个随机向量，它最终会倒向"数据最分散的方向"（第一主成分）
   function powerDir(M){
     let v=[];
-    for(let i=0;i<dim;i++)v.push(Math.random()-0.5);
+    for(let i=0;i<dim;i++)v.push(Math.sin(i*1.7+0.3)); // 固定初始方向（不用随机数）：保证每次打开画出的星系图完全一致
     for(let t=0;t<80;t++){
       const nv=new Array(dim).fill(0);
       for(let i=0;i<dim;i++){let s=0;for(let j=0;j<dim;j++)s+=M[i][j]*v[j];nv[i]=s}
@@ -722,19 +722,30 @@ function buildGalaxy(){
   galModel={pts:pts,project:project};
   return galModel;
 }
-// 画星系图：嘉宾照片缩略圆点 + 同嘉宾连线；可带用户（金色星）
+// 画星系图 v2：深空背景 + 星云光晕 + 星系中心大头像 + 卫星照片点 + 嘉宾名签 + 主成分轴 + 用户金星
 async function drawGalaxy(userDesc){
   const m=buildGalaxy();
   const c=$("galaxyCanvas"),ctx=c.getContext("2d");
   const W=c.width,H=c.height;
-  // 1. 投影所有点，求坐标范围
+  // 颜色小工具：#rrggbb → rgba(r,g,b,a)，方便做半透明光晕
+  function hexA(hex,a){const v=parseInt(hex.slice(1),16);return "rgba("+(v>>16&255)+","+(v>>8&255)+","+(v&255)+","+a+")"}
+  // 文字小工具：先描一圈深色边再填字，即使压在照片上也能看清
+  function haloText(text,x,y,fill,font,align){
+    ctx.font=font||"12px sans-serif";ctx.textAlign=align||"left";
+    ctx.lineWidth=3.5;ctx.strokeStyle="rgba(8,17,38,0.88)";ctx.lineJoin="round";
+    ctx.strokeText(text,x,y);ctx.fillStyle=fill;ctx.fillText(text,x,y);
+  }
+  // 1. 投影所有嘉宾照片；每个嘉宾算一个"星系中心"（他所有照片投影的平均位置）
   const proj=m.pts.map(function(pt){const xy=m.project(pt.desc);return {pt:pt,x:xy[0],y:xy[1]}});
-  const all=proj.slice();
+  const centers=[];
+  for(const p of PEOPLE){
+    let sx=0,sy=0,n=0;
+    for(const q of proj){if(q.pt.key===p.key){sx+=q.x;sy+=q.y;n++}}
+    if(n)centers.push({key:p.key,label:p.label,file:p.files[0],x:sx/n,y:sy/n,n:n});
+  }
   let near=null;
   if(userDesc){
-    const xy=m.project(userDesc);
-    all.push({x:xy[0],y:xy[1],user:true});
-    // 找 128 维空间里离用户最近的嘉宾
+    // 找 128 维空间里离用户最近的嘉宾照片，并记住他属于哪个星系中心
     let bd=1e9;
     for(const pt of m.pts){
       let d=0;
@@ -742,67 +753,186 @@ async function drawGalaxy(userDesc){
       d=Math.sqrt(d);
       if(d<bd){bd=d;near={pt:pt,dist:d}}
     }
+    if(near){for(const ct of centers){if(ct.key===near.pt.key){near.center=ct;break}}}
   }
+  // 2. 等比缩放铺满画布（保持横纵比例，星系不会被拉变形）
+  const all=proj.slice();
+  if(userDesc){const xy=m.project(userDesc);all.push({x:xy[0],y:xy[1]})}
   let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
   for(const p of all){
     if(p.x<minX)minX=p.x;if(p.x>maxX)maxX=p.x;
     if(p.y<minY)minY=p.y;if(p.y>maxY)maxY=p.y;
   }
-  // 2. 等比缩放到画布（保持横纵比例，避免星系被拉变形）
-  const pad=56,spanX=Math.max(maxX-minX,1e-6),spanY=Math.max(maxY-minY,1e-6);
-  const scale=Math.min((W-2*pad)/spanX,(H-2*pad)/spanY);
+  const padX=96,padY=84,spanX=Math.max(maxX-minX,1e-6),spanY=Math.max(maxY-minY,1e-6);
+  const scale=Math.min((W-2*padX)/spanX,(H-2*padY)/spanY);
   const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
   function toXY(p){return [W/2+(p.x-cx)*scale,H/2-(p.y-cy)*scale]}
-  // 3. 背景：星空底色 + 淡网格
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle="#101d33";ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle="rgba(255,255,255,0.05)";ctx.lineWidth=1;
-  for(let gx=0;gx<=W;gx+=70){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke()}
-  for(let gy=0;gy<=H;gy+=70){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke()}
-  // 4. 同一嘉宾的照片之间连细线（星系内部结构）
-  for(let i=0;i<proj.length;i++){
-    for(let j=i+1;j<proj.length;j++){
-      if(proj[i].pt.key!==proj[j].pt.key)continue;
-      const a=toXY(proj[i]),b=toXY(proj[j]);
-      ctx.strokeStyle=GAL_COLORS[proj[i].pt.key]+"55";
-      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  // 2.5. 先算各星系中心的屏幕坐标；挨得太近的中心互相轻轻推开，避免大头像叠在一起看不清
+  const cScreen=centers.map(function(ct){const xy=toXY(ct);return {ct:ct,x:xy[0],y:xy[1]}});
+  function cpos(ct){for(const s of cScreen){if(s.ct===ct)return [s.x,s.y]}return [0,0]}
+  for(let t=0;t<30;t++){
+    for(let i=0;i<cScreen.length;i++){
+      for(let j=i+1;j<cScreen.length;j++){
+        const a=cScreen[i],b=cScreen[j];
+        const dx=b.x-a.x,dy=b.y-a.y;
+        const d=Math.sqrt(dx*dx+dy*dy)||1;
+        const minD=76; // 两个大头像的直径加一点间隙
+        if(d<minD){
+          const push=(minD-d)/2*0.6; // 只推开缺口的一部分，尽量保留原本的远近关系
+          a.x-=dx/d*push;a.y-=dy/d*push;
+          b.x+=dx/d*push;b.y+=dy/d*push;
+        }
+      }
     }
   }
-  // 5. 用户星：和最近的嘉宾连一条金色虚线
-  if(userDesc&&near){
-    const u=toXY(all[all.length-1]),g=toXY(proj.find(function(p){return p.pt===near.pt}));
-    ctx.setLineDash([5,4]);ctx.strokeStyle="#ffd66b";
-    ctx.beginPath();ctx.moveTo(u[0],u[1]);ctx.lineTo(g[0],g[1]);ctx.stroke();
-    ctx.setLineDash([]);
+  for(const s of cScreen){ // 推完别跑出画布
+    if(s.x<42)s.x=42;if(s.x>W-42)s.x=W-42;
+    if(s.y<42)s.y=42;if(s.y>H-58)s.y=H-58;
   }
-  // 6. 画嘉宾照片圆点
-  for(const p of proj){
-    const xy=toXY(p),r=19;
-    const im=await galImg(p.pt.file);
+  // 3. 背景：深空渐变 + 固定种子的星空（种子固定，每次画出来的星星位置一致）
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#0a132b");bg.addColorStop(0.6,"#0e1a33");bg.addColorStop(1,"#132347");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  let seed=20260101;
+  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+  for(let i=0;i<150;i++){
+    ctx.fillStyle="rgba(255,255,255,"+(rnd()*0.32+0.06).toFixed(2)+")";
+    ctx.beginPath();ctx.arc(rnd()*W,rnd()*H,rnd()*1.2+0.3,0,Math.PI*2);ctx.fill();
+  }
+  for(let i=0;i<6;i++){ // 几颗带光晕的亮星点缀
+    const sx=30+rnd()*(W-60),sy=30+rnd()*(H-60);
+    const g=ctx.createRadialGradient(sx,sy,0,sx,sy,9);
+    g.addColorStop(0,"rgba(205,222,255,0.75)");g.addColorStop(1,"rgba(205,222,255,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(sx,sy,9,0,Math.PI*2);ctx.fill();
+  }
+  // 4. 每个星系底下垫一团彩色星云（径向渐变光晕），让"抱团"一眼可见
+  for(const ct of centers){
+    const xy=cpos(ct);
+    const g=ctx.createRadialGradient(xy[0],xy[1],0,xy[0],xy[1],115);
+    g.addColorStop(0,hexA(GAL_COLORS[ct.key],0.16));
+    g.addColorStop(1,hexA(GAL_COLORS[ct.key],0));
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(xy[0],xy[1],115,0,Math.PI*2);ctx.fill();
+  }
+  // 5. 主成分坐标轴：过画面中心的淡虚线十字 + 轴名（说明这是 PCA 投影）
+  ctx.strokeStyle="rgba(255,255,255,0.09)";ctx.lineWidth=1;
+  ctx.setLineDash([3,6]);
+  ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="rgba(255,255,255,0.38)";ctx.font="11px sans-serif";
+  ctx.fillText("主成分 1 →",W-86,H/2-8);
+  ctx.save();ctx.translate(W/2+14,86);ctx.rotate(-Math.PI/2);ctx.fillText("主成分 2 →",0,0);ctx.restore();
+  // 6. 卫星照片点：每张照片画成小圆，先用细线连到自己的星系中心（星系内部结构）
+  const satPos={}; // key → [ [x,y,file], ... ] 摆放好的卫星坐标
+  for(const ct of centers){
+    const cxy=cpos(ct);
+    const mine=proj.filter(function(q){return q.pt.key===ct.key});
+    // 落点离中心太近或和已摆好的卫星重叠时，沿原方向往外推，保证互不遮挡
+    const placed=[];
+    satPos[ct.key]=mine.map(function(q){
+      let xy=toXY(q);
+      const dx=xy[0]-cxy[0],dy=xy[1]-cxy[1];
+      const ang=Math.atan2(dy,dx);
+      let rad=Math.sqrt(dx*dx+dy*dy);
+      if(rad<46)rad=46;
+      let px=cxy[0]+Math.cos(ang)*rad,py=cxy[1]+Math.sin(ang)*rad,guard=0;
+      while(guard<40&&placed.some(function(pp){const ax=pp[0]-px,ay=pp[1]-py;return ax*ax+ay*ay<26*26})){
+        rad+=16;px=cxy[0]+Math.cos(ang)*rad;py=cxy[1]+Math.sin(ang)*rad;guard++;
+      }
+      placed.push([px,py]);
+      return [px,py,q.pt.file];
+    });
+  }
+  for(const ct of centers){ // 先画连线再画圆点，线压在照片下面更干净
+    const cxy=cpos(ct);
+    ctx.strokeStyle=hexA(GAL_COLORS[ct.key],0.5);ctx.lineWidth=1.3;
+    for(const pp of satPos[ct.key]){
+      ctx.beginPath();ctx.moveTo(cxy[0],cxy[1]);ctx.lineTo(pp[0],pp[1]);ctx.stroke();
+    }
+  }
+  for(const ct of centers){
+    for(const pp of satPos[ct.key]){
+      const im=await galImg(pp[2]);
+      ctx.save();
+      ctx.beginPath();ctx.arc(pp[0],pp[1],10,0,Math.PI*2);ctx.closePath();
+      ctx.fillStyle="#0a132b";ctx.fill();ctx.clip();
+      ctx.drawImage(im,pp[0]-10,pp[1]-10,20,20);
+      ctx.restore();
+      ctx.strokeStyle=hexA(GAL_COLORS[ct.key],0.95);ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.arc(pp[0],pp[1],10,0,Math.PI*2);ctx.stroke();
+    }
+  }
+  // 7. 星系中心：大号头像 + 发光彩环（名签先记下来，最后统一画在最上层，避免被照片压住）
+  const labelJobs=[];
+  for(const ct of centers){
+    const xy=cpos(ct),r=27;
+    const im=await galImg(ct.file);
     ctx.save();
+    ctx.shadowColor=hexA(GAL_COLORS[ct.key],0.85);ctx.shadowBlur=20;
     ctx.beginPath();ctx.arc(xy[0],xy[1],r,0,Math.PI*2);ctx.closePath();
-    ctx.fillStyle="#1c2c48";ctx.fill();ctx.clip();
+    ctx.fillStyle="#0a132b";ctx.fill();ctx.clip();
     ctx.drawImage(im,xy[0]-r,xy[1]-r,2*r,2*r);
     ctx.restore();
-    ctx.strokeStyle=GAL_COLORS[p.pt.key];ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.arc(xy[0],xy[1],r+2,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle=GAL_COLORS[ct.key];ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(xy[0],xy[1],r+2.5,0,Math.PI*2);ctx.stroke();
+    labelJobs.push(function(){ // 闭包记住画签时的位置参数
+      haloText(ct.label,xy[0],xy[1]+r+17,"rgba(255,255,255,0.96)","700 13.5px sans-serif","center");
+      haloText(ct.n+" 张照片抱团",xy[0],xy[1]+r+31,hexA(GAL_COLORS[ct.key],0.85),"10.5px sans-serif","center");
+      ctx.textAlign="left";
+    });
   }
-  // 7. 用户金色星 + 名字
+  // 8. 用户金星：金色光晕 + 自己的照片圆 + 虚线轨道 + 和最近星系连金线
   if(userDesc){
-    const u=toXY(all[all.length-1]),r=22;
-    // 先画一张用户照片圆点（如果有抠脸），没有就画星形
+    let u=toXY(all[all.length-1]);
+    // 离哪个星系中心太近就沿连线方向往外挪（挪远一点，给中心的名签留出位置），避免把头像盖住
+    for(const ct of centers){
+      const cxy=cpos(ct);
+      const dx=u[0]-cxy[0],dy=u[1]-cxy[1],dd=Math.sqrt(dx*dx+dy*dy)||1;
+      if(dd<72)u=[cxy[0]+dx/dd*72,cxy[1]+dy/dd*72];
+    }
+    const r=24;
+    const g=ctx.createRadialGradient(u[0],u[1],0,u[0],u[1],52);
+    g.addColorStop(0,"rgba(255,214,107,0.4)");g.addColorStop(1,"rgba(255,214,107,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(u[0],u[1],52,0,Math.PI*2);ctx.fill();
+    if(near&&near.center){
+      const gxy=toXY(near.center);
+      ctx.setLineDash([6,5]);ctx.strokeStyle="rgba(255,214,107,0.85)";ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(u[0],u[1]);ctx.lineTo(gxy[0],gxy[1]);ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.save();
+    ctx.shadowColor="#ffd66b";ctx.shadowBlur=16;
     ctx.beginPath();ctx.arc(u[0],u[1],r,0,Math.PI*2);ctx.closePath();
-    ctx.fillStyle="#2a3a58";ctx.fill();ctx.clip();
-    ctx.fillStyle="#ffd66b";ctx.fill();
+    ctx.fillStyle="#3a4a6b";ctx.fill();ctx.clip();
+    try{
+      if(galUrl){const im=await loadImg(galUrl);ctx.drawImage(im,u[0]-r,u[1]-r,2*r,2*r)}
+    }catch(e){}
     ctx.restore();
+    if(!galUrl){ // 没带照片时画一颗五角星占位
+      ctx.fillStyle="#ffd66b";ctx.beginPath();
+      for(let i=0;i<10;i++){
+        const ang=-Math.PI/2+i*Math.PI/5,rad=i%2?r*0.45:r;
+        const px=u[0]+Math.cos(ang)*rad,py=u[1]+Math.sin(ang)*rad;
+        if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);
+      }
+      ctx.closePath();ctx.fill();
+    }
     ctx.strokeStyle="#ffd66b";ctx.lineWidth=3;
     ctx.beginPath();ctx.arc(u[0],u[1],r+3,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle="#ffd66b";ctx.font="700 15px sans-serif";ctx.textAlign="center";
-    ctx.fillText("你",u[0],u[1]-r-8);
-    ctx.textAlign="left";
+    ctx.setLineDash([4,4]);ctx.strokeStyle="rgba(255,214,107,0.55)";ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.arc(u[0],u[1],r+10,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);
+    // 名字也记到最后统一画（画在节点下方，上方容易撞上星系中心的头像）
+    labelJobs.push(function(){
+      haloText("我",u[0],u[1]+r+22,"#ffd66b","700 14px sans-serif","center");
+      ctx.textAlign="left";
+    });
   }
-  // 8. 图例（只建一次）
+  // 9. 名签统一画在最上层：文字永远不会被任何照片压住
+  for(const job of labelJobs)job();
+  // 10. 角落提示 + 图例（图例只建一次）
+  ctx.fillStyle="rgba(255,255,255,0.35)";ctx.font="12px sans-serif";
+  ctx.fillText("离得越近 = AI 眼里越像 · 细线连着同一嘉宾的照片",18,24);
   const lg=$("galLegend");
   if(!lg.childElementCount){
     for(const p of PEOPLE){
