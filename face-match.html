@@ -216,7 +216,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 </article>
 </div>
 <div class="panel" id="gamePanel">
-<div class="grid" style="grid-template-columns:1.25fr .75fr">
+<div class="grid" style="grid-template-columns:1.25fr .75fr;align-items:start">
 <article class="card section"><div class="head"><div><span class="kicker">GAME</span><h2>你和 AI，谁更会认脸？</h2><p>每一题给你看两张脸，你先猜"同一人 / 不同人"，AI 再用特征距离给出它的判断（距离 ≤ 0.50 判同一人）。共 8 题，由易到难。</p></div><span class="count" id="gameRound">尚未开始</span></div>
 <div class="expBox low" style="margin-bottom:10px"><b>🎯 怎么玩</b><ul><li>题库特征已直接内置在网页里，<b>打开即可开玩，不用等模型下载</b>；模型会在你答题时于后台悄悄更新</li><li>题目全部来自内置名人库的真实照片，同一人/不同人各占一半；"不同人"考题只在同性别的两张脸之间出，不会拿一男一女凑数</li><li>你先作答，AI 的答案和特征距离会当场揭晓，并累计双方比分</li></ul></div>
 <div class="expBox high"><b>💡 这个游戏想让你发现什么</b><ul><li>人容易被发型、眼镜、背景、表情干扰，AI 完全不看这些，只看五官结构</li><li>但"撞脸"的两个人（特征距离很近）AI 反而会犯错——这正是上次实验里"距离 0.395 的困难陌生人"现象的重演</li></ul></div>
@@ -294,12 +294,12 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 </style>
 <!-- ===== 双人有缘脸面板 ===== -->
 <div class="panel" id="duoPanel">
-<div class="grid" style="grid-template-columns:1.25fr .75fr">
+<div class="grid" style="grid-template-columns:1.25fr .75fr;align-items:start">
 <article class="card section"><div class="head"><div><span class="kicker">DUO</span><h2>双人对决：我们有缘脸吗？</h2><p>两个人各拍一张照，AI 算出两张脸的“缘分距离”——它衡量的是五官结构的相似程度，脸越像、距离越近。结果可生成分享卡片。</p></div></div>
 <div class="expBox low" style="margin-bottom:10px"><b>💡 玩之前先说清楚</b><ul><li>结果纯属娱乐：<b>缘分距离只说明“长得像不像”，和关系好不好、性格合不合没有任何关系</b></li><li>本站实验里，长得像的陌生人最近测到过 0.395——距离近也可能只是“撞脸”</li><li>照片全部本地处理；分享卡片由你的浏览器现场绘制，不经过任何服务器</li></ul></div>
 <div class="duoGrid">
-<div><label class="drop" id="dropDuoA"><input class="hidden" id="duoInputA" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">第一位的照片</b><span class="action">选择照片</span></span></label><img id="duoPrevA" alt="第一位照片预览"><div class="camBox"><video id="camVideoDA" autoplay playsinline muted></video><div class="camBtns"><button class="camBtn" id="camOpenDA" type="button">📷 摄像头拍照</button><button class="primary" id="camShotDA" type="button" style="display:none"><span>拍一张</span></button><button class="camBtn" id="camStopDA" type="button" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgDA"></span></div></div></div>
-<div><label class="drop" id="dropDuoB"><input class="hidden" id="duoInputB" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">第二位的照片</b><span class="action">选择照片</span></span></label><img id="duoPrevB" alt="第二位照片预览"><div class="camBox"><video id="camVideoDB" autoplay playsinline muted></video><div class="camBtns"><button class="camBtn" id="camOpenDB" type="button">📷 摄像头拍照</button><button class="primary" id="camShotDB" type="button" style="display:none"><span>拍一张</span></button><button class="camBtn" id="camStopDB" type="button" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgDB"></span></div></div></div>
+<div><label class="drop" id="dropDuoA"><input class="hidden" id="duoInputA" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">第一位的照片</b><span class="action">选择照片</span></span></label><img id="duoPrevA" alt="第一位照片预览"><div class="camBox"><video class="camVideo" id="camVideoDA" autoplay playsinline muted></video><div class="camBtns"><button class="camBtn" id="camOpenDA" type="button">📷 摄像头拍照</button><button class="primary" id="camShotDA" type="button" style="display:none"><span>拍一张</span></button><button class="camBtn" id="camStopDA" type="button" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgDA"></span></div></div></div>
+<div><label class="drop" id="dropDuoB"><input class="hidden" id="duoInputB" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">第二位的照片</b><span class="action">选择照片</span></span></label><img id="duoPrevB" alt="第二位照片预览"><div class="camBox"><video class="camVideo" id="camVideoDB" autoplay playsinline muted></video><div class="camBtns"><button class="camBtn" id="camOpenDB" type="button">📷 摄像头拍照</button><button class="primary" id="camShotDB" type="button" style="display:none"><span>拍一张</span></button><button class="camBtn" id="camStopDB" type="button" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgDB"></span></div></div></div>
 </div>
 <div class="threshold" style="margin-top:12px"><span class="help" id="duoStatus">两张照片就绪后开始测算；识别模型首次使用会自动下载</span></div>
 <button class="primary" id="duoBtn" disabled><span>测缘分距离</span></button>
