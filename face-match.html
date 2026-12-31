@@ -341,11 +341,19 @@ const EMO={neutral:"😐",happy:"😄",sad:"😢",angry:"😠",fearful:"😨",di
 let lib=null,libPromise=null,extReady=false,funFile=null,funUrl=null;
 
 // 确保基础模型已加载：主页面的模型是懒加载的，趣味页要自己触发加载
+// 加 90 秒超时保护：CDN 网络不好时明确报错，避免无限卡住
 async function waitBase(){
   const api=window.faceapi;
-  if(!api.nets.ssdMobilenetv1.isLoaded)await api.nets.ssdMobilenetv1.loadFromUri(MODEL_BASE);
-  if(!api.nets.faceRecognitionNet.isLoaded)await api.nets.faceRecognitionNet.loadFromUri(MODEL_BASE);
-  if(!api.nets.faceLandmark68Net.isLoaded)await api.nets.faceLandmark68Net.loadFromUri(MODEL_BASE);
+  const dl=function(net){if(!net.isLoaded)return net.loadFromUri(MODEL_BASE);return Promise.resolve()};
+  const work=(async function(){
+    await dl(api.nets.ssdMobilenetv1);
+    await dl(api.nets.faceRecognitionNet);
+    await dl(api.nets.faceLandmark68Net);
+  })();
+  return Promise.race([
+    work,
+    new Promise(function(_,no){setTimeout(function(){no(Error("模型下载超时（90 秒）"))},90000)})
+  ]);
 }
 
 // 三个标签页统一切换（覆盖主脚本的两页切换逻辑）
@@ -359,8 +367,14 @@ function switchTo(id){
   });
   // 第一次进入趣味页时，后台开始建库
   if(id==="tabFun")ensureLib().catch(function(){});
-  // 第一次进入对战页时，先建库再准备题目
-  if(id==="tabGame")ensureLib().then(ensurePool).catch(function(e){console.log("game init error",e)});
+  // 第一次进入对战页时：先建库再准备题目，全程把进度显示在对战页状态栏
+  if(id==="tabGame"){
+    $("gameStatus").textContent="正在准备：下载识别模型 → 建立嘉宾人脸库 → 生成题目，约需 20~60 秒（取决于网速），完成后按钮自动变亮…";
+    ensureLib().then(ensurePool).catch(function(e){
+      $("gameStatus").textContent="准备失败："+((e&&e.message)?e.message:"未知原因")+"。多为网络问题（模型在首次使用时需要从 CDN 下载），请刷新页面或换个网络再试。";
+      console.log("game init error",e);
+    });
+  }
 }
 TABS.forEach(function(pair){$(pair[0]).onclick=function(){switchTo(pair[0])}});
 
@@ -399,6 +413,7 @@ function ensureLib(){
           }
           done++;
           $("funStatus").textContent="正在建立嘉宾人脸库… "+done+"/"+total;
+          if($("gameStatus"))$("gameStatus").textContent="正在建立嘉宾人脸库… "+done+"/"+total+"（首次进入需先下载约 12MB 的人脸模型，请耐心等待）";
         }
       }
       if(!lib.length)throw Error("嘉宾照片全部检测失败");
@@ -406,6 +421,7 @@ function ensureLib(){
     })().catch(function(e){
       libPromise=null;
       $("funStatus").textContent="人脸库建立失败，请刷新重试";
+      if($("gameStatus"))$("gameStatus").textContent="人脸库建立失败："+((e&&e.message)?e.message:"网络原因")+"。请刷新页面重试；若多次失败，建议换个网络（模型需要从 CDN 下载）。";
       console.log("fun lib error",e);
       throw e;
     });
