@@ -67,7 +67,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <span class="pill"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="1.5"/></svg>结果仅供参考</span>
 </div>
 <section>
-<div class="modebar"><div class="tabs" role="tablist"><button class="tab active" id="tabSearch" role="tab" aria-selected="true">多人图库找人</button><button class="tab" id="tabCompare" role="tab" aria-selected="false">两张脸核对</button><button class="tab" id="tabFun" role="tab" aria-selected="false">趣味测一测</button><button class="tab" id="tabGame" role="tab" aria-selected="false">人机对战</button></div><span class="hint">无需注册 · 本地运行</span></div>
+<div class="modebar"><div class="tabs" role="tablist"><button class="tab active" id="tabSearch" role="tab" aria-selected="true">多人图库找人</button><button class="tab" id="tabCompare" role="tab" aria-selected="false">两张脸核对</button><button class="tab" id="tabFun" role="tab" aria-selected="false">趣味测一测</button><button class="tab" id="tabGame" role="tab" aria-selected="false">人机对战</button><button class="tab" id="tabGalaxy" role="tab" aria-selected="false">人脸星系图</button><button class="tab" id="tabDuo" role="tab" aria-selected="false">双人有缘脸</button></div><span class="hint">无需注册 · 本地运行</span></div>
 <div class="panel active" id="searchPanel">
 <div class="grid">
 <article class="card section"><div class="head"><div><span class="kicker">STEP 01</span><h2>选择目标人脸</h2><p>上传一张包含目标人脸的照片。</p></div><span class="count">单张图片</span></div>
@@ -143,6 +143,11 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <div class="camBox"><video class="camVideo" id="camVideoB" autoplay playsinline muted></video><div class="camBtns"><button type="button" class="camBtn" id="camOpenB">📷 摄像头拍照</button><button type="button" class="primary" id="camShotB" style="display:none"><span>拍一张</span></button><button type="button" class="camBtn" id="camStopB" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgB"></span></div></div></article>
 </div>
 <div class="card comparefoot"><div class="threshold"><label for="thresholdB">参考距离</label><input id="thresholdB" type="range" min="35" max="80" value="50"><output id="thresholdOutB">≤ 0.50</output><span class="help">距离越低越相似；0.50 是实测后的参考线，不是概率。</span></div><div class="comparison" id="comparison"><div class="dial" id="dial"><b id="scoreB">--</b></div><div><div class="verdict" id="verdict"></div><div class="detail" id="detail"></div></div></div><div class="readBox" id="readBox" style="display:none"><b>📖 这个数字说明了什么？</b><div id="readBody"></div></div><button class="primary" id="compareBtn" disabled><span>核对两张脸</span></button></div>
+<article class="card section" id="blackboxCard" style="display:none"><div class="head"><div><span class="kicker">X-RAY</span><h2>🔬 黑盒拆解：AI 眼里的 128 个数字</h2><p>核对时 AI 只比较两组各 128 个数字（特征向量）。下图把每个维度的差异画了出来：柱子越高，这一维差异越大；绿色表示照片 A 该维更高，橙色表示照片 B 更高。</p></div><span class="count">结果解读</span></div>
+<canvas id="bbCanvas" width="680" height="180" style="width:100%;max-width:680px;display:block"></canvas>
+<p class="expNote" id="bbSummary"></p>
+<p class="expNote"><b>为什么做这个？</b>大多数人脸识别工具只甩给你一个“相似度 87%”，AI 依旧是个黑盒。把 128 个数字拆开看，你会发现真正拉开两张脸差距的往往只是少数几个维度——把黑盒打开，才叫真的理解结果，而不是接受结果。</p>
+</article>
 <div class="notice"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v4M10 6.2v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>特征距离不是“同一人”的概率，也不能证明身份；年龄变化、姿态、遮挡和光线都会影响结果。</span></div>
 </div>
 </div></section>
@@ -233,12 +238,62 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
   <div class="gameAI" id="gameAI"></div>
   <div class="gameBar"><div class="gameBarTrack"><div class="gameBarMark" id="gameMark"></div><div class="gameBarThr"></div><span class="gameBarLab0">0 肯定同一人</span><span class="gameBarLab1">1 肯定不同人</span></div></div>
   <p class="expNote" id="gameNote"></p>
+  <div class="expBox high" id="gameReview" style="display:none;margin-top:10px"><b>🔎 答错复盘：这一题为什么错</b><div id="gameReviewBody"></div></div>
 </div>
 </article>
 <article class="card section" id="gameFinal" style="display:none"><div class="head"><div><span class="kicker">RESULT</span><h2>最终战绩</h2><p id="gameFinalText"></p></div></div></article>
 </div>
+<!-- ===== 人脸星系图面板 ===== -->
+<style>
+#galaxyCanvas{width:100%;max-width:700px;display:block;border:1px solid var(--line);border-radius:14px;background:#101d33}
+.galLegend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.galLegend span{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
+.galLegend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#galPrev,#duoPrevA,#duoPrevB{max-width:140px;max-height:140px;border-radius:12px;border:1px solid var(--line);display:none;margin-top:10px}
+.duoGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.duoGrid{grid-template-columns:1fr}}
+#duoCardImg{max-width:100%;border:1px solid var(--line);border-radius:14px;display:none;margin-top:12px}
+#duoCard{display:none}
+</style>
+<div class="panel" id="galaxyPanel">
+<div class="grid">
+<article class="card section"><div class="head"><div><span class="kicker">GALAXY</span><h2>人脸星系图</h2><p>把每个人 128 维的特征向量压到一张平面图上——这就是 AI 眼里的“人脸宇宙”。同一人的照片会自动抱团成一个“星系”。</p></div><span class="count">打开即画</span></div>
+<div class="expBox low" style="margin-bottom:10px"><b>🪐 这张图是怎么来的</b><ul><li>特征向量的 128 个数字太抽象，人眼没法直接看懂，我用 <b>PCA（主成分分析）</b>找出“差异最大的两个方向”，把 128 维投影成平面上的一个点</li><li>坐标轴本身没有含义，<b>点与点的远近</b>才是重点：离得越近，AI 觉得越像</li><li>嘉宾特征直接用网页里内置的数据（和人对战同一份），纯本地计算，打开即画，不需要下载模型</li></ul></div>
+<div class="galWrap"><canvas id="galaxyCanvas" width="700" height="430"></canvas></div>
+<div class="galLegend" id="galLegend"></div>
+</article>
+<article class="card section"><div class="head"><div><span class="kicker">YOU</span><h2>你在星系图的哪里？</h2><p>上传或拍一张自拍，AI 算出你的特征向量，投影成一颗“星”画进图里，并告诉你离哪位嘉宾最近。</p></div></div>
+<label class="drop" id="dropGal"><input class="hidden" id="galaxyInput" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">拖入自拍，或点击选择</b><span class="usub">需要识别模型，首次使用会自动下载（星系图本身不用等）</span><span class="action">选择我的照片</span></span></label>
+<img id="galPrev" alt="自拍预览">
+<div class="camBox"><video id="camVideoG" autoplay playsinline muted></video><div class="camBtns"><button class="camBtn" id="camOpenG" type="button">📷 摄像头拍照</button><button class="primary" id="camShotG" type="button" style="display:none"><span>拍一张</span></button><button class="camBtn" id="camStopG" type="button" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgG"></span></div></div>
+<div class="threshold" style="margin-top:12px"><span class="help" id="galStatus">选好照片后点下方按钮定位</span></div>
+<button class="primary" id="galBtn" disabled><span>把我放进星系图</span></button>
+<p class="expNote" id="galOut" style="display:none"></p>
+</article>
+</div>
+</div>
+<!-- ===== 双人有缘脸面板 ===== -->
+<div class="panel" id="duoPanel">
+<div class="grid">
+<article class="card section"><div class="head"><div><span class="kicker">DUO</span><h2>双人对决：我们有缘脸吗？</h2><p>两个人各拍一张照，AI 算出两张脸的“缘分距离”——它衡量的是五官结构的相似程度，脸越像、距离越近。结果可生成分享卡片。</p></div></div>
+<div class="expBox low" style="margin-bottom:10px"><b>💡 玩之前先说清楚</b><ul><li>结果纯属娱乐：<b>缘分距离只说明“长得像不像”，和关系好不好、性格合不合没有任何关系</b></li><li>本站实验里，长得像的陌生人最近测到过 0.395——距离近也可能只是“撞脸”</li><li>照片全部本地处理；分享卡片由你的浏览器现场绘制，不经过任何服务器</li></ul></div>
+<div class="duoGrid">
+<div><label class="drop" id="dropDuoA"><input class="hidden" id="duoInputA" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">第一位的照片</b><span class="action">选择照片</span></span></label><img id="duoPrevA" alt="第一位照片预览"><div class="camBox"><video id="camVideoDA" autoplay playsinline muted></video><div class="camBtns"><button class="camBtn" id="camOpenDA" type="button">📷 摄像头拍照</button><button class="primary" id="camShotDA" type="button" style="display:none"><span>拍一张</span></button><button class="camBtn" id="camStopDA" type="button" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgDA"></span></div></div></div>
+<div><label class="drop" id="dropDuoB"><input class="hidden" id="duoInputB" type="file" accept="image/*"><span class="upload"><span class="icon">＋</span><b class="utitle">第二位的照片</b><span class="action">选择照片</span></span></label><img id="duoPrevB" alt="第二位照片预览"><div class="camBox"><video id="camVideoDB" autoplay playsinline muted></video><div class="camBtns"><button class="camBtn" id="camOpenDB" type="button">📷 摄像头拍照</button><button class="primary" id="camShotDB" type="button" style="display:none"><span>拍一张</span></button><button class="camBtn" id="camStopDB" type="button" style="display:none">关闭摄像头</button><span class="camMsg" id="camMsgDB"></span></div></div></div>
+</div>
+<div class="threshold" style="margin-top:12px"><span class="help" id="duoStatus">两张照片就绪后开始测算；识别模型首次使用会自动下载</span></div>
+<button class="primary" id="duoBtn" disabled><span>测缘分距离</span></button>
+</div>
+<article class="card section" id="duoOut" style="display:none"><div class="head"><div><span class="kicker">RESULT</span><h2>缘分结果</h2><p>距离衡量五官结构的相似度，仅供娱乐，不构成对任何人的评价。</p></div></div>
+<div class="gameVerdict" id="duoVerdict"></div>
+<div class="gameAI" id="duoDetail"></div>
+<canvas id="duoCard" width="900" height="540"></canvas>
+<img id="duoCardImg" alt="缘分卡片预览">
+<div class="camBtns" style="margin-top:10px"><button class="primary" id="duoSave" type="button" style="display:none"><span>保存分享卡片</span></button></div>
+</article>
+</div>
 </main>
-<footer class="footer"><div class="wrap foot"><span>识别引擎：<a href="https://github.com/vladmandic/face-api" target="_blank" rel="noopener">FaceAPI</a> · MIT · 首次使用需联网下载识别模型。</span><span>内置嘉宾库仅用于演示与游戏；请只处理你有权使用的照片。 · <a href="index.html">返回作业目录</a></span></div></footer>
+<footer class="footer"><div class="wrap foot"><span>识别引擎：<a href="https://github.com/vladmandic/face-api" target="_blank" rel="noopener">FaceAPI</a> · MIT · 识别模型首次使用需联网下载；对战题库与星系图数据已内置，离线也能玩。</span><span>内置嘉宾库仅用于演示与游戏；请只处理你有权使用的照片。 · <a href="index.html">返回作业目录</a></span></div></footer>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (function(){
@@ -318,7 +373,32 @@ function updateRead(score,t){
   tips.forEach(function(s){const li=document.createElement("li");li.textContent=s;ul.appendChild(li)});
   body.appendChild(ul);
 }
-$("compareBtn").onclick=async function(){const btn=this;busy(btn,true,"正在核对…");$("comparison").classList.remove("show");try{const a=await analyze(S.a.file,S.a.url),b=await analyze(S.b.file,S.b.url);if(!a.length)throw Error("第一张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(a.length>1)throw Error("第一张照片检测到多张脸，请换单人照片或先裁剪后重试。");if(!b.length)throw Error("第二张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(b.length>1)throw Error("第二张照片检测到多张脸，请换单人照片或先裁剪后重试。");const score=distance(a[0].embedding,b[0].embedding),t=Number($("thresholdB").value)/100,ok=score<=t;S.compareScore=score;$("scoreB").textContent=score.toFixed(3);$("dial").classList.toggle("good",ok);$("verdict").textContent=ok?"在参考距离内":"超出参考距离";$("detail").textContent="欧氏距离 "+score.toFixed(3)+" · 参考线 ≤ "+t.toFixed(2)+"。距离越低越相似；这不是概率。";updateRead(score,t);$("comparison").classList.add("show");status("人脸模型已就绪",true)}catch(err){toast(err.message||"处理失败，请重试。")}finally{busy(btn,false,"核对两张脸");compareReady()}};
+// ===== 黑盒拆解：把两张脸的 128 维特征差异画成柱状图 =====
+// ea / eb 是两组 128 维特征向量（照片 A 和照片 B 的）
+function drawBlackbox(ea,eb){
+  const card=$("blackboxCard");card.style.display="block";
+  const c=$("bbCanvas"),ctx=c.getContext("2d");
+  const W=c.width,H=c.height,base=H-26; // base 是柱子的地面线
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle="#dfe5e1";ctx.beginPath();ctx.moveTo(0,base+.5);ctx.lineTo(W,base+.5);ctx.stroke();
+  const n=ea.length,step=W/n;
+  // 先算出每个维度的差异，并找出最大值用来做高度归一化
+  const diffs=[];let maxd=0;
+  for(let i=0;i<n;i++){const d=Math.abs(ea[i]-eb[i]);diffs.push(d);if(d>maxd)maxd=d}
+  // 逐维度画柱子：绿色 = A 更高，橙色 = B 更高
+  for(let i=0;i<n;i++){
+    const h=Math.max(1,Math.round(diffs[i]/maxd*(base-16)));
+    ctx.fillStyle=ea[i]>eb[i]?"#1c684e":"#c26a1d";
+    ctx.fillRect(i*step+1,base-h,Math.max(2,step-2),h);
+  }
+  ctx.fillStyle="#6b7773";ctx.font="10px sans-serif";
+  ctx.fillText("维度 1",4,H-8);ctx.fillText("维度 64",W/2-22,H-8);ctx.fillText("维度 128",W-58,H-8);
+  // 摘要：差异最大的 5 个维度 + 平均差异
+  const idx=diffs.map(function(d,i){return[d,i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,5);
+  let avg=0;diffs.forEach(function(d){avg+=d});avg=avg/n;
+  $("bbSummary").textContent="解读示例：差异最大的 5 个维度是 "+idx.map(function(p){return"第 "+(p[1]+1)+" 维（差 "+p[0].toFixed(3)+"）"}).join("、")+"；128 个维度的平均差异是 "+avg.toFixed(3)+"。距离（两点间的直线长度）正是由这 128 个差异共同算出来的。";
+}
+$("compareBtn").onclick=async function(){const btn=this;busy(btn,true,"正在核对…");$("comparison").classList.remove("show");$("blackboxCard").style.display="none";try{const a=await analyze(S.a.file,S.a.url),b=await analyze(S.b.file,S.b.url);if(!a.length)throw Error("第一张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(a.length>1)throw Error("第一张照片检测到多张脸，请换单人照片或先裁剪后重试。");if(!b.length)throw Error("第二张照片没有检测到可用人脸。请确认脸部未被遮挡或裁边，并使用清晰的 JPG/PNG/WEBP 原图。若文件是 HEIC/HEIF，请先转换格式。");if(b.length>1)throw Error("第二张照片检测到多张脸，请换单人照片或先裁剪后重试。");const score=distance(a[0].embedding,b[0].embedding),t=Number($("thresholdB").value)/100,ok=score<=t;S.compareScore=score;$("scoreB").textContent=score.toFixed(3);$("dial").classList.toggle("good",ok);$("verdict").textContent=ok?"在参考距离内":"超出参考距离";$("detail").textContent="欧氏距离 "+score.toFixed(3)+" · 参考线 ≤ "+t.toFixed(2)+"。距离越低越相似；这不是概率。";updateRead(score,t);drawBlackbox(a[0].embedding,b[0].embedding);$("comparison").classList.add("show");status("人脸模型已就绪",true)}catch(err){toast(err.message||"处理失败，请重试。")}finally{busy(btn,false,"核对两张脸");compareReady()}};
 window.addEventListener("beforeunload",()=>{revoke(S.target);S.gallery.forEach(revoke);revoke(S.a);revoke(S.b)});
 })();
 </script>
@@ -356,8 +436,8 @@ async function waitBase(){
   ]);
 }
 
-// 三个标签页统一切换（覆盖主脚本的两页切换逻辑）
-const TABS=[["tabSearch","searchPanel"],["tabCompare","comparePanel"],["tabFun","funPanel"],["tabGame","gamePanel"]];
+// 六个标签页统一切换（覆盖主脚本的两页切换逻辑）
+const TABS=[["tabSearch","searchPanel"],["tabCompare","comparePanel"],["tabFun","funPanel"],["tabGame","gamePanel"],["tabGalaxy","galaxyPanel"],["tabDuo","duoPanel"]];
 function switchTo(id){
   TABS.forEach(function(pair){
     const on=pair[0]===id;
@@ -374,6 +454,17 @@ function switchTo(id){
       console.log("game init error",e);
     });
     // 后台悄悄建在线人脸库（下载约 12MB 模型），给趣味测一测提前热身，不影响对战
+    ensureLib().catch(function(){});
+  }
+  // 星系图用内置特征就能画：进入页面立即绘制，不依赖模型下载
+  if(id==="tabGalaxy"){
+    drawGalaxy().catch(function(e){
+      $("galStatus").textContent="星系图绘制失败："+((e&&e.message)?e.message:"未知原因");
+      console.log("galaxy draw error",e);
+    });
+  }
+  // 双人有缘脸：模型在后台热身（首次需要下载），照片选好后才真正用到
+  if(id==="tabDuo"){
     ensureLib().catch(function(){});
   }
 }
@@ -563,6 +654,312 @@ $("camShot").onclick=function(){
     $("funStatus").textContent="拍照完成，点“开始分析我的脸”";
   },"image/jpeg",.92);
 };
+// ===== 人脸星系图：用 PCA 把 128 维特征压到 2 维，画成"人脸宇宙" =====
+const GAL_COLORS={p1:"#5ad49b",p2:"#f0b46a",p3:"#b49af5",p4:"#ff8d7e",p5:"#7db8ff"};
+let galModel=null; // 缓存：均值、两个主成分方向、投影函数
+const galImgCache={};
+async function galImg(file){ // 照片缓存，避免每次重画都重新加载
+  if(!galImgCache[file])galImgCache[file]=await loadImg(FACE_BASE+file);
+  return galImgCache[file];
+}
+function buildGalaxy(){
+  if(galModel)return galModel;
+  if(typeof PRE_DESC==="undefined"||!PRE_DESC)throw Error("内置特征数据不可用");
+  // 1. 收集 15 张照片的内置特征（和人对战题库用同一份数据）
+  const pts=[];
+  for(const p of PEOPLE){
+    for(const f of p.files){
+      const d=PRE_DESC[f];
+      if(d)pts.push({key:p.key,label:p.label,desc:d,file:f});
+    }
+  }
+  if(!pts.length)throw Error("内置特征库为空");
+  const n=pts.length,dim=pts[0].desc.length;
+  // 2. 求所有向量的中心（均值），并把每个向量减去中心
+  const mean=new Array(dim).fill(0);
+  for(const pt of pts){for(let i=0;i<dim;i++)mean[i]+=pt.desc[i]/n}
+  // 3. 求协方差矩阵：衡量"哪两个维度的变化是联动的"，找出数据最分散的方向
+  const cov=[];
+  for(let i=0;i<dim;i++){
+    cov.push(new Array(dim).fill(0));
+    for(let j=0;j<=i;j++){
+      let s=0;
+      for(let k=0;k<n;k++)s+=(pts[k].desc[i]-mean[i])*(pts[k].desc[j]-mean[j]);
+      s=s/(n-1);
+      cov[i][j]=s;cov[j][i]=s;
+    }
+  }
+  // 4. 幂迭代法：反复用矩阵乘一个随机向量，它最终会倒向"数据最分散的方向"（第一主成分）
+  function powerDir(M){
+    let v=[];
+    for(let i=0;i<dim;i++)v.push(Math.random()-0.5);
+    for(let t=0;t<80;t++){
+      const nv=new Array(dim).fill(0);
+      for(let i=0;i<dim;i++){let s=0;for(let j=0;j<dim;j++)s+=M[i][j]*v[j];nv[i]=s}
+      let norm=0;
+      for(let i=0;i<dim;i++)norm+=nv[i]*nv[i];
+      norm=Math.sqrt(norm)||1;
+      for(let i=0;i<dim;i++)nv[i]=nv[i]/norm;
+      v=nv;
+    }
+    return v;
+  }
+  const pc1=powerDir(cov);
+  // 5. 从协方差矩阵里扣掉第一主成分的贡献，再迭代出第二主成分（和第一个垂直的方向）
+  const cov2=cov.map(function(row){return row.slice()});
+  const cpc1=new Array(dim).fill(0);
+  for(let i=0;i<dim;i++){let s=0;for(let j=0;j<dim;j++)s+=cov[i][j]*pc1[j];cpc1[i]=s}
+  let lambda1=0;
+  for(let i=0;i<dim;i++)lambda1+=pc1[i]*cpc1[i];
+  for(let i=0;i<dim;i++)for(let j=0;j<dim;j++)cov2[i][j]-=lambda1*pc1[i]*pc1[j];
+  const pc2=powerDir(cov2);
+  // 6. 投影函数：任何 128 维向量 → 平面上的一个点
+  function project(desc){
+    let x=0,y=0;
+    for(let i=0;i<dim;i++){const c=desc[i]-mean[i];x+=c*pc1[i];y+=c*pc2[i]}
+    return [x,y];
+  }
+  galModel={pts:pts,project:project};
+  return galModel;
+}
+// 画星系图：嘉宾照片缩略圆点 + 同嘉宾连线；可带用户（金色星）
+async function drawGalaxy(userDesc){
+  const m=buildGalaxy();
+  const c=$("galaxyCanvas"),ctx=c.getContext("2d");
+  const W=c.width,H=c.height;
+  // 1. 投影所有点，求坐标范围
+  const proj=m.pts.map(function(pt){const xy=m.project(pt.desc);return {pt:pt,x:xy[0],y:xy[1]}});
+  const all=proj.slice();
+  let near=null;
+  if(userDesc){
+    const xy=m.project(userDesc);
+    all.push({x:xy[0],y:xy[1],user:true});
+    // 找 128 维空间里离用户最近的嘉宾
+    let bd=1e9;
+    for(const pt of m.pts){
+      let d=0;
+      for(let i=0;i<userDesc.length;i++){const df=userDesc[i]-pt.desc[i];d+=df*df}
+      d=Math.sqrt(d);
+      if(d<bd){bd=d;near={pt:pt,dist:d}}
+    }
+  }
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  for(const p of all){
+    if(p.x<minX)minX=p.x;if(p.x>maxX)maxX=p.x;
+    if(p.y<minY)minY=p.y;if(p.y>maxY)maxY=p.y;
+  }
+  // 2. 等比缩放到画布（保持横纵比例，避免星系被拉变形）
+  const pad=56,spanX=Math.max(maxX-minX,1e-6),spanY=Math.max(maxY-minY,1e-6);
+  const scale=Math.min((W-2*pad)/spanX,(H-2*pad)/spanY);
+  const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+  function toXY(p){return [W/2+(p.x-cx)*scale,H/2-(p.y-cy)*scale]}
+  // 3. 背景：星空底色 + 淡网格
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#101d33";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(255,255,255,0.05)";ctx.lineWidth=1;
+  for(let gx=0;gx<=W;gx+=70){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke()}
+  for(let gy=0;gy<=H;gy+=70){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke()}
+  // 4. 同一嘉宾的照片之间连细线（星系内部结构）
+  for(let i=0;i<proj.length;i++){
+    for(let j=i+1;j<proj.length;j++){
+      if(proj[i].pt.key!==proj[j].pt.key)continue;
+      const a=toXY(proj[i]),b=toXY(proj[j]);
+      ctx.strokeStyle=GAL_COLORS[proj[i].pt.key]+"55";
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    }
+  }
+  // 5. 用户星：和最近的嘉宾连一条金色虚线
+  if(userDesc&&near){
+    const u=toXY(all[all.length-1]),g=toXY(proj.find(function(p){return p.pt===near.pt}));
+    ctx.setLineDash([5,4]);ctx.strokeStyle="#ffd66b";
+    ctx.beginPath();ctx.moveTo(u[0],u[1]);ctx.lineTo(g[0],g[1]);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // 6. 画嘉宾照片圆点
+  for(const p of proj){
+    const xy=toXY(p),r=19;
+    const im=await galImg(p.pt.file);
+    ctx.save();
+    ctx.beginPath();ctx.arc(xy[0],xy[1],r,0,Math.PI*2);ctx.closePath();
+    ctx.fillStyle="#1c2c48";ctx.fill();ctx.clip();
+    ctx.drawImage(im,xy[0]-r,xy[1]-r,2*r,2*r);
+    ctx.restore();
+    ctx.strokeStyle=GAL_COLORS[p.pt.key];ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(xy[0],xy[1],r+2,0,Math.PI*2);ctx.stroke();
+  }
+  // 7. 用户金色星 + 名字
+  if(userDesc){
+    const u=toXY(all[all.length-1]),r=22;
+    // 先画一张用户照片圆点（如果有抠脸），没有就画星形
+    ctx.save();
+    ctx.beginPath();ctx.arc(u[0],u[1],r,0,Math.PI*2);ctx.closePath();
+    ctx.fillStyle="#2a3a58";ctx.fill();ctx.clip();
+    ctx.fillStyle="#ffd66b";ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle="#ffd66b";ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(u[0],u[1],r+3,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle="#ffd66b";ctx.font="700 15px sans-serif";ctx.textAlign="center";
+    ctx.fillText("你",u[0],u[1]-r-8);
+    ctx.textAlign="left";
+  }
+  // 8. 图例（只建一次）
+  const lg=$("galLegend");
+  if(!lg.childElementCount){
+    for(const p of PEOPLE){
+      const s=document.createElement("span");
+      const dot=document.createElement("i");dot.style.background=GAL_COLORS[p.key];
+      s.appendChild(dot);s.appendChild(document.createTextNode(p.label));
+      lg.appendChild(s);
+    }
+  }
+  return near;
+}
+// 把用户的自拍放进星系图
+let galFile=null,galUrl=null;
+$("galaxyInput").onchange=function(e){
+  const f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  e.target.value="";
+  if(galUrl)URL.revokeObjectURL(galUrl);
+  galFile=f;galUrl=URL.createObjectURL(f);
+  const pv=$("galPrev");pv.src=galUrl;pv.style.display="block";
+  $("galBtn").disabled=false;
+  $("galOut").style.display="none";
+};
+const dg=$("dropGal");
+dg.ondragover=function(e){e.preventDefault();dg.style.borderColor="#1c684e"};
+dg.ondragleave=function(){dg.style.borderColor=""};
+dg.ondrop=function(e){e.preventDefault();dg.style.borderColor="";const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){galFile=f;galUrl=URL.createObjectURL(f);const pv=$("galPrev");pv.src=galUrl;pv.style.display="block";$("galBtn").disabled=false}};
+$("galBtn").onclick=async function(){
+  const btn=this;
+  if(!galUrl)return;
+  btn.disabled=true;btn.querySelector("span").textContent="正在定位…";
+  try{
+    $("galStatus").textContent="正在分析（首次使用需先下载识别模型，约 12MB）…";
+    const api=window.faceapi;
+    if(!api||!api.nets)throw Error("识别库还没加载好，请检查网络后刷新重试");
+    await waitBase();
+    const im=await loadImg(galUrl);
+    const dets=await api.detectAllFaces(im,opts(api)).withFaceLandmarks().withFaceDescriptors();
+    if(!dets.length)throw Error("没有检测到人脸，请换一张清晰的正面照片。");
+    const mine=Array.from(dets[0].descriptor);
+    const near=await drawGalaxy(mine);
+    const out=$("galOut");out.style.display="block";
+    if(near){
+      out.textContent="你的坐标已画进星系图（金圈那颗星）。在 AI 眼里，和你最接近的嘉宾是「"+near.pt.label+"」，特征距离 "+near.dist.toFixed(3)+"。"+(near.dist<=0.5?"这个距离已经进入本站“同一人”的判定范围——当然，这只是五官结构上的接近，不是身份判定。":"距离衡量的是长相结构，不代表缘分，更不能确认身份。");
+    }else{
+      out.textContent="你的坐标已画进星系图（金圈那颗星）。";
+    }
+    $("galStatus").textContent="定位完成，可换照片重新定位";
+  }catch(err){
+    $("galStatus").textContent=err.message||"定位失败，请重试";
+  }finally{
+    btn.disabled=false;btn.querySelector("span").textContent="把我放进星系图";
+  }
+};
+// ===== 双人有缘脸：两张照片 → 特征距离 → 缘分文案 + 分享卡片 =====
+let duoA=null,duoB=null; // {file,url}
+const TIER=[
+  [0.30,"💞 缘分爆表","AI 觉得你们像失散多年的亲人——五官结构的相似度非常高。"],
+  [0.38,"💖 心有灵犀","接近“失散亲人”的水平，站在一起大概率会被认成兄妹。"],
+  [0.46,"😄 有眼缘","五官结构有相似之处，属于“看着顺眼”的一对。"],
+  [0.55,"🤝 点头之交","长相结构差别不小，靠气质互补取胜。"],
+  [0.65,"🌍 各自精彩","两张脸各走各的风格。"],
+  [Infinity,"🌌 两个星系","在 AI 眼里你们来自两个星系——不过好看的脸本来就各有各的好看。"]
+];
+function duoReady(){$("duoBtn").disabled=!(duoA&&duoB)}
+function duoSet(which,file){
+  if(!file||!file.type.startsWith("image/"))return;
+  if(which==="A"){
+    if(duoA)URL.revokeObjectURL(duoA.url);
+    duoA={file:file,url:URL.createObjectURL(file)};
+    $("duoPrevA").src=duoA.url;$("duoPrevA").style.display="block";
+  }else{
+    if(duoB)URL.revokeObjectURL(duoB.url);
+    duoB={file:file,url:URL.createObjectURL(file)};
+    $("duoPrevB").src=duoB.url;$("duoPrevB").style.display="block";
+  }
+  duoReady();
+}
+$("duoInputA").onchange=function(e){duoSet("A",e.target.files&&e.target.files[0]);e.target.value=""};
+$("duoInputB").onchange=function(e){duoSet("B",e.target.files&&e.target.files[0]);e.target.value=""};
+// 绘制分享卡片：两张脸 + 距离 + 结论，全部在浏览器 canvas 里现场画
+async function drawDuoCard(cropA,cropB,dist,title){
+  const c=$("duoCard"),x=c.getContext("2d");
+  x.clearRect(0,0,900,540);
+  x.fillStyle="#f5f6f4";x.fillRect(0,0,900,540);
+  x.fillStyle="#101d33";x.fillRect(0,0,900,100);
+  x.fillStyle="#ffffff";x.font="700 34px 'Microsoft YaHei','PingFang SC',sans-serif";x.fillText("我们有缘脸吗？",60,62);
+  x.fillStyle="#9db2d0";x.font="16px sans-serif";x.fillText("本地人脸实验室 · 128 维特征距离 · 纯浏览器计算，照片不上传",60,86);
+  const imA=await loadImg(cropA),imB=await loadImg(cropB);
+  function face(im,cx2,cy2,ring){
+    const r=130;
+    x.save();
+    x.beginPath();x.arc(cx2,cy2,r,0,Math.PI*2);x.closePath();
+    x.fillStyle="#e8edf0";x.fill();x.clip();
+    const s=Math.max(2*r/im.width,2*r/im.height);
+    x.drawImage(im,cx2-im.width*s/2,cy2-im.height*s/2,im.width*s,im.height*s);
+    x.restore();
+    x.strokeStyle=ring;x.lineWidth=4;
+    x.beginPath();x.arc(cx2,cy2,r,0,Math.PI*2);x.stroke();
+  }
+  face(imA,240,290,"#1c684e");face(imB,660,290,"#c26a1d");
+  x.fillStyle="#6b7773";x.font="14px sans-serif";x.textAlign="center";
+  x.fillText("照片甲",240,458);x.fillText("照片乙",660,458);
+  x.fillStyle="#101d33";x.font="700 48px sans-serif";
+  x.fillText(dist.toFixed(3),450,315);
+  x.font="700 22px 'Microsoft YaHei','PingFang SC',sans-serif";
+  x.fillText(title,450,355);
+  x.fillStyle="#6b7773";x.font="13px sans-serif";
+  x.fillText("距离 = 128 维特征向量的欧氏距离，越小越像；只说明长相结构，不代表关系",450,400);
+  x.fillText("仅供娱乐 · 不构成对任何人的评价 · lianliu1016.github.io/1111",450,520);
+  x.textAlign="left";
+  return c.toDataURL("image/png");
+}
+$("duoBtn").onclick=async function(){
+  const btn=this;
+  if(!duoA||!duoB)return;
+  btn.disabled=true;btn.querySelector("span").textContent="正在测算…";
+  try{
+    $("duoStatus").textContent="正在分析两张脸（首次使用需先下载识别模型，约 12MB）…";
+    const api=window.faceapi;
+    if(!api||!api.nets)throw Error("识别库还没加载好，请检查网络后刷新重试");
+    await waitBase();
+    // 分别检测两张照片：必须恰好一张脸
+    async function one(slot){
+      const im=await loadImg(slot.url);
+      const dets=await api.detectAllFaces(im,opts(api)).withFaceLandmarks().withFaceDescriptors();
+      if(!dets.length)throw Error("有一张照片没检测到人脸，请换清晰、正面的单人照片。");
+      if(dets.length>1)throw Error("有一张照片检测到多张脸，请各自只用单人照片。");
+      return {desc:Array.from(dets[0].descriptor),crop:cropFace(im,dets[0].detection)};
+    }
+    const fa=await one(duoA),fb=await one(duoB);
+    // 欧氏距离
+    let s=0;
+    for(let i=0;i<128;i++){const d=fa.desc[i]-fb.desc[i];s+=d*d}
+    const dist=Math.sqrt(s);
+    // 按距离找对应文案档位
+    let tier=TIER[TIER.length-1];
+    for(const t of TIER){if(dist<=t[0]){tier=t;break}}
+    const pct=Math.round(Math.max(0,Math.min(1,1-dist))*100);
+    $("duoOut").style.display="block";
+    $("duoVerdict").textContent=tier[1]+"（相似度约 "+pct+"%）";
+    $("duoDetail").textContent="特征距离 "+dist.toFixed(3)+"："+tier[2]+" 提醒：这只说明两张脸的五官结构像不像，跟感情、关系没有任何关系——长得像的陌生人，本站也实测到过 0.395。";
+    // 生成分享卡片
+    const data=await drawDuoCard(fa.crop,fb.crop,dist,tier[1]);
+    $("duoCardImg").src=data;$("duoCardImg").style.display="block";
+    const save=$("duoSave");save.style.display="inline-flex";
+    save.onclick=function(){
+      const a=document.createElement("a");
+      a.href=data;a.download="yuanfen-card.png";a.click();
+    };
+    $("duoStatus").textContent="测算完成，卡片已生成，可保存分享";
+  }catch(err){
+    $("duoStatus").textContent=err.message||"测算失败，请重试";
+  }finally{
+    btn.disabled=false;btn.querySelector("span").textContent="测缘分距离";duoReady();
+  }
+};
 // 内置嘉宾特征库：下面是 15 张嘉宾照片提前算好的 128 维特征向量
 // （用和网页相同的 face-api 模型离线算好后直接写进网页），
 // 所以"人机对战"打开就能出题，不用先下载模型和照片；
@@ -677,6 +1074,7 @@ function showQuestion(){
   $("gameImgB").src=curQ.b.pic||curQ.b.crop;
   $("gameQ").style.display="block";
   $("gameReveal").style.display="none";
+  $("gameReview").style.display="none";
   $("ansSame").disabled=false;$("ansDiff").disabled=false;
   $("gameNext").disabled=true;
   $("gameStatus").textContent="请先做出你的判断，AI 的答案会随后揭晓";
@@ -717,9 +1115,31 @@ function answerQ(kind){
   };
   const table=truth?sameCase:diffCase;
   $("gameNote").textContent=table[(humanRight?"1":"0")+(aiRight?"1":"0")]||"";
+  showReview(humanRight,truth);
   $("gameReveal").style.display="block";
   $("gameNext").disabled=false;
   $("gameNext").querySelector("span").textContent=(gameIdx>=gameTotal)?"查看最终战绩":"下一题";
+}
+// ===== 答错复盘卡：只在玩家答错时显示，结合距离数值分析"为什么错" =====
+function showReview(humanRight,truth){
+  const el=$("gameReview");
+  if(humanRight||!curQ){el.style.display="none";return}
+  const d=curQ.dist;
+  let cause;
+  if(truth){ // 真相是同一人，但你答了"不同人"
+    if(d<=0.35)cause="距离只有 "+d.toFixed(3)+"——在 AI 眼里这两张脸几乎是同一个人。你多半是被发型、眼镜、表情或照片氛围带偏了：AI 只看五官结构，不看这些“外包装”。";
+    else if(d<=0.45)cause="距离 "+d.toFixed(3)+"，属于“大概率同一人”区间。角度、光线的变化把距离推高了一点，你的直觉被“看起来不像”的表象干扰了。";
+    else cause="距离 "+d.toFixed(3)+"，贴近 0.50 的判定线——确实是同一个人，但两张照片差异较大，这题连 AI 都是犹豫着答的，人判错并不奇怪。";
+  }else{ // 真相是不同人，但你答了"同一人"
+    if(d<=0.45)cause="距离只有 "+d.toFixed(3)+"——这两个人是真的“撞脸”，你的错误情有可原；但 AI 的 128 维特征还是抓住了细微差别。这就是实验记录里“困难陌生人 0.395”的同款难题。";
+    else if(d<=0.6)cause="距离 "+d.toFixed(3)+"，落在犹豫区。你选择相信“第一眼感觉像”，而 AI 刚好卡在阈值的另一侧——这种边界题双方都容易翻车。";
+    else cause="距离 "+d.toFixed(3)+"，其实差别很大。你可能被相似的发型、妆容或构图误导了——人类容易被“氛围相似”骗到，AI 对这些表象免疫。";
+  }
+  const box=$("gameReviewBody");box.innerHTML="";
+  const p=document.createElement("p");p.style.margin="0 0 6px";p.textContent=cause;box.appendChild(p);
+  const tip=document.createElement("div");tip.style.color="#8a6a3a";tip.textContent="复盘要点：先比较五官结构（眼距、鼻形、脸型轮廓），再看发型、眼镜、帽子这些可更换的“外包装”——顺序反了，就容易被包装骗。";
+  box.appendChild(tip);
+  el.style.display="block";
 }
 // 一局结束后的最终战绩
 function showFinal(){
@@ -811,6 +1231,9 @@ function setupCam(suffix,inputId){
 setupCam("T","targetInput");
 setupCam("A","inputA");
 setupCam("B","inputB");
+setupCam("G","galaxyInput");   // 星系图：用户自拍
+setupCam("DA","duoInputA");    // 双人有缘脸：第一位
+setupCam("DB","duoInputB");    // 双人有缘脸：第二位
 })();
 </script>
 </body></html>
