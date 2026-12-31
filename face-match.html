@@ -213,6 +213,9 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <article class="card section" id="funOut" style="display:none"><div class="head"><div><span class="kicker">RESULT</span><h2>分析结果</h2><p>相似度排名来自特征距离换算，仅供娱乐。</p></div></div>
 <div id="funLike"></div>
 <div class="chips" id="funAttr"></div>
+<canvas id="funCard" width="900" height="540"></canvas>
+<img id="funCardImg" alt="测一测分享卡片预览">
+<div class="camBtns" style="margin-top:10px"><button class="primary" id="funCardSave" type="button" style="display:none"><span>保存分享卡片</span></button></div>
 </article>
 </div>
 <div class="panel" id="gamePanel">
@@ -264,15 +267,19 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
   <div class="expBox high" id="gameReview" style="display:none;margin-top:10px"><b>🔎 答错复盘：这一题为什么错</b><div id="gameReviewBody"></div></div>
 </div>
 </article>
-<article class="card section" id="gameFinal" style="display:none"><div class="head"><div><span class="kicker">RESULT</span><h2>最终战绩</h2><p id="gameFinalText"></p></div></div></article>
+<article class="card section" id="gameFinal" style="display:none"><div class="head"><div><span class="kicker">RESULT</span><h2>最终战绩</h2><p id="gameFinalText"></p></div></div>
+<canvas id="gameCard" width="900" height="540"></canvas>
+<img id="gameCardImg" alt="战绩卡片预览">
+<div class="camBtns" style="margin-top:10px"><button class="primary" id="gameCardSave" type="button" style="display:none"><span>保存战绩卡片</span></button></div>
+</article>
 </div>
 <!-- ===== 双人有缘脸样式 ===== -->
 <style>
 #duoPrevA,#duoPrevB{max-width:140px;max-height:140px;border-radius:12px;border:1px solid var(--line);display:none;margin-top:10px}
 .duoGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:700px){.duoGrid{grid-template-columns:1fr}}
-#duoCardImg{max-width:100%;border:1px solid var(--line);border-radius:14px;display:none;margin-top:12px}
-#duoCard{display:none}
+#duoCardImg,#gameCardImg,#funCardImg{max-width:100%;border:1px solid var(--line);border-radius:14px;display:none;margin-top:12px}
+#duoCard,#gameCard,#funCard{display:none}
 /* ===== 对战/有缘脸右侧栏 ===== */
 .sideCol{display:grid;gap:15px;align-content:start}
 .sbScore{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:4px 0 12px}
@@ -783,6 +790,7 @@ $("funBtn").onclick=async function(){
     const dets=await api.detectAllFaces(im,opts(api)).withFaceLandmarks().withFaceDescriptors();
     if(!dets.length)throw Error("没有检测到人脸，请换一张更清晰的正面自拍。");
     const mine=dets[0].descriptor;
+    const myCrop=cropFace(im,dets[0].detection); // 截出我的脸，供分享卡片使用
     // 和内置库的每张照片算距离（特征提前算好、直接打包在网页里），每人取最小距离
     const per={};
     for(const p of PEOPLE){
@@ -836,7 +844,17 @@ $("funBtn").onclick=async function(){
       });
     }
     out.style.display="block";
-    $("funStatus").textContent="分析完成";
+    // 生成可保存分享的"我最像谁"卡片
+    try{
+      const cardData=await drawFunCard(myCrop,rank[0],single);
+      $("funCardImg").src=cardData;$("funCardImg").style.display="block";
+      const fsave=$("funCardSave");fsave.style.display="inline-flex";
+      fsave.onclick=function(){
+        const a=document.createElement("a");
+        a.href=cardData;a.download="lookalike-card.png";a.click();
+      };
+    }catch(ce){/* 卡片失败不影响主流程 */}
+    $("funStatus").textContent="分析完成，分享卡片已生成，可保存";
   }catch(err){
     $("funStatus").textContent=err.message||"分析失败，请重试";
   }finally{
@@ -958,6 +976,86 @@ async function drawDuoCard(cropA,cropB,dist,title){
   x.fillStyle="#6b7773";x.font="13px sans-serif";
   x.fillText("距离 = 128 维特征向量的欧氏距离，越小越像",450,478);
   x.fillText("仅供娱乐 · 不构成对任何人的评价 · lianliu1016.github.io/1111",450,515);
+  x.textAlign="left";
+  return c.toDataURL("image/png");
+}
+// 绘制对战战绩卡片：比分 + 点评 + 日期，纯 canvas 现场画，可保存分享
+function drawGameCard(human,ai,verdict){
+  const c=$("gameCard"),x=c.getContext("2d");
+  x.clearRect(0,0,900,540);
+  x.fillStyle="#f5f6f4";x.fillRect(0,0,900,540);
+  x.fillStyle="#101d33";x.fillRect(0,0,900,100);
+  x.fillStyle="#ffffff";x.font="700 34px 'Microsoft YaHei','PingFang SC',sans-serif";x.fillText("你和 AI，谁更会认脸？",60,62);
+  x.fillStyle="#9db2d0";x.font="16px sans-serif";x.fillText("本地人脸实验室 · 8 道同一人/不同人考题 · 纯浏览器计算",60,86);
+  // 大比分
+  x.textAlign="center";
+  x.fillStyle="#6b7773";x.font="700 20px 'Microsoft YaHei',sans-serif";
+  x.fillText("🧑 你",240,170);x.fillText("🤖 AI",660,170);
+  x.fillStyle="#101d33";x.font="700 96px sans-serif";
+  x.fillText(String(human),240,280);x.fillText(String(ai),660,280);
+  x.fillStyle="#9aa39e";x.font="700 30px sans-serif";x.fillText("VS",450,250);
+  // 胜负点评
+  x.fillStyle="#1c684e";x.font="700 24px 'Microsoft YaHei','PingFang SC',sans-serif";
+  x.fillText(verdict,450,340);
+  // 两行小字：答对率 + 日期
+  const hAcc=gameHumanN?Math.round(human/gameHumanN*100):0;
+  const aiAcc=gameAIN?Math.round(ai/gameAIN*100):0;
+  const d=new Date();
+  const date=d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日";
+  x.fillStyle="#6b7773";x.font="15px sans-serif";
+  x.fillText("你的答对率 "+hAcc+"%　·　AI 答对率 "+aiAcc+"%（AI 只看 128 维特征距离）",450,388);
+  x.fillText(date+" 挑战于「本地人脸实验室」",450,416);
+  x.fillStyle="#6b7773";x.font="13px sans-serif";
+  x.fillText("你和 AI 的错误几乎不重叠——这正是「人机协作」的价值",450,470);
+  x.fillText("lianliu1016.github.io/1111",450,515);
+  x.textAlign="left";
+  return c.toDataURL("image/png");
+}
+// 绘制趣味测一测卡片：我的脸 + 最像的名人 + 表情年龄性别，可保存分享
+async function drawFunCard(myCrop,top1,single){
+  const c=$("funCard"),x=c.getContext("2d");
+  x.clearRect(0,0,900,540);
+  x.fillStyle="#f5f6f4";x.fillRect(0,0,900,540);
+  x.fillStyle="#101d33";x.fillRect(0,0,900,100);
+  x.fillStyle="#ffffff";x.font="700 34px 'Microsoft YaHei','PingFang SC',sans-serif";x.fillText("我最像谁？",60,62);
+  x.fillStyle="#9db2d0";x.font="16px sans-serif";x.fillText("本地人脸实验室 · 251 位名人特征库比对 · 纯浏览器计算，照片不上传",60,86);
+  const pct=Math.round(Math.max(0,Math.min(1,1-top1.dist))*100);
+  const imMe=await loadImg(myCrop),imCe=await loadImg(top1.file);
+  function face(im,cx2,cy2,ring){
+    const r=130;
+    x.save();
+    x.beginPath();x.arc(cx2,cy2,r,0,Math.PI*2);x.closePath();
+    x.fillStyle="#e8edf0";x.fill();x.clip();
+    const s=Math.max(2*r/im.width,2*r/im.height);
+    x.drawImage(im,cx2-im.width*s/2,cy2-im.height*s/2,im.width*s,im.height*s);
+    x.restore();
+    x.strokeStyle=ring;x.lineWidth=4;
+    x.beginPath();x.arc(cx2,cy2,r,0,Math.PI*2);x.stroke();
+  }
+  face(imMe,240,255,"#1c684e");face(imCe,660,255,"#c26a1d");
+  x.fillStyle="#6b7773";x.font="14px sans-serif";x.textAlign="center";
+  x.fillText("我",240,432);x.fillText("最像的名人",660,432);
+  x.fillStyle="#101d33";x.font="700 44px sans-serif";
+  x.fillText(pct+"%",450,268);
+  x.font="700 20px 'Microsoft YaHei','PingFang SC',sans-serif";
+  x.fillText(top1.label,450,308);
+  // 第三行：表情 / 年龄 / 性别
+  let line3="";
+  if(single){
+    const ex=single.expressions;
+    let topKey="neutral",topP=0;
+    for(const k in ex){if(ex[k]>topP){topP=ex[k];topKey=k}}
+    const emoMap={neutral:"平静",happy:"开心",sad:"难过",angry:"生气",fearful:"害怕",disgusted:"厌恶",surprised:"惊讶"};
+    line3=(EMO[topKey]||"😐")+" 表情"+(emoMap[topKey]||topKey)+"　·　约 "+Math.round(single.age)+" 岁　·　"+(single.gender==="male"?"男生":"女生");
+  }
+  if(line3){
+    x.fillStyle="#6b7773";x.font="15px sans-serif";
+    x.fillText(line3,450,372);
+  }
+  const d=new Date();
+  x.fillStyle="#6b7773";x.font="13px sans-serif";
+  x.fillText(d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 测于「本地人脸实验室」 · 仅供娱乐",450,478);
+  x.fillText("lianliu1016.github.io/1111",450,515);
   x.textAlign="left";
   return c.toDataURL("image/png");
 }
@@ -1190,6 +1288,15 @@ function showFinal(){
   else if(gameHuman<gameAICnt)t="你 "+gameHuman+" : "+gameAICnt+" AI —— AI 获胜。它不被发型、背景、光线干扰，稳定性更强；可它也会在“撞脸”上栽跟头，而人类一眼就能看穿。";
   else t="你 "+gameHuman+" : "+gameAICnt+" AI —— 势均力敌。说明这些照片对刚好落在人和 AI 能力的交界处：人靠整体印象，AI 靠结构距离，各有所长。";
   $("gameFinalText").textContent=t+" 回想 8 题的点评：你和 AI 的错误几乎不重叠——这正是“人机协作”的价值，也是我做这个游戏想说明的事。";
+  // 生成可保存分享的战绩卡片
+  const verdict=gameHuman>gameAICnt?"🎉 你赢了！":(gameHuman<gameAICnt?"🤖 AI 获胜":"🤝 势均力敌");
+  const cardData=drawGameCard(gameHuman,gameAICnt,verdict);
+  $("gameCardImg").src=cardData;$("gameCardImg").style.display="block";
+  const gsave=$("gameCardSave");gsave.style.display="inline-flex";
+  gsave.onclick=function(){
+    const a=document.createElement("a");
+    a.href=cardData;a.download="game-score-card.png";a.click();
+  };
   $("gameNext").querySelector("span").textContent="再来一局";
   $("gameNext").disabled=false;
   $("gameStatus").textContent="一局结束，点“再来一局”换一套题继续挑战";
