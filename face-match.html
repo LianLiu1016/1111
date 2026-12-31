@@ -218,7 +218,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <div class="panel" id="gamePanel">
 <div class="grid" style="grid-template-columns:1.25fr .75fr">
 <article class="card section"><div class="head"><div><span class="kicker">GAME</span><h2>你和 AI，谁更会认脸？</h2><p>每一题给你看两张脸，你先猜"同一人 / 不同人"，AI 再用特征距离给出它的判断（距离 ≤ 0.50 判同一人）。共 8 题，由易到难。</p></div><span class="count" id="gameRound">尚未开始</span></div>
-<div class="expBox low" style="margin-bottom:10px"><b>🎯 怎么玩</b><ul><li>题库特征已直接内置在网页里，<b>打开即可开玩，不用等模型下载</b>；模型会在你答题时于后台悄悄更新</li><li>题目全部来自内置名人库的真实照片，同一人/不同人各占一半</li><li>你先作答，AI 的答案和特征距离会当场揭晓，并累计双方比分</li></ul></div>
+<div class="expBox low" style="margin-bottom:10px"><b>🎯 怎么玩</b><ul><li>题库特征已直接内置在网页里，<b>打开即可开玩，不用等模型下载</b>；模型会在你答题时于后台悄悄更新</li><li>题目全部来自内置名人库的真实照片，同一人/不同人各占一半；"不同人"考题只在同性别的两张脸之间出，不会拿一男一女凑数</li><li>你先作答，AI 的答案和特征距离会当场揭晓，并累计双方比分</li></ul></div>
 <div class="expBox high"><b>💡 这个游戏想让你发现什么</b><ul><li>人容易被发型、眼镜、背景、表情干扰，AI 完全不看这些，只看五官结构</li><li>但"撞脸"的两个人（特征距离很近）AI 反而会犯错——这正是上次实验里"距离 0.395 的困难陌生人"现象的重演</li></ul></div>
 <p class="expNote">设计说明：题目按特征距离分了三档难度（简单/中等/困难），困难题专挑"人眼好判、AI 犹豫"或"AI 轻松、人眼误判"的照片对——玩几轮你就能亲身体会人和 AI 各自的盲区。</p></article>
 <div class="sideCol">
@@ -1021,7 +1021,13 @@ function buildPoolFromLib(){
       for(let k=0;k<a.desc.length;k++){const df=a.desc[k]-b.desc[k];d+=df*df}
       d=Math.sqrt(d);
       const rec={a:a,b:b,dist:d,same:a.label===b.label};
-      (rec.same?pool.same:pool.diff).push(rec);
+      if(rec.same){pool.same.push(rec)}
+      else{
+        // "不同人"考题只在性别相同的两张脸之间出（性别未知则不限制），
+        // 免得出现"一男一女比一比"这种一眼看穿的送分题
+        if(a.g!==undefined&&b.g!==undefined&&a.g!==b.g)continue;
+        pool.diff.push(rec);
+      }
     }
   }
   // 排序：同一人组距离越小越"简单"；不同人组距离越大越"简单"
@@ -1038,8 +1044,8 @@ async function ensurePool(){
       lib=[];
       for(const p of PEOPLE){
         for(const f of p.files){
-          const d=PRE_DESC[f];
-          if(d)lib.push({label:p.label,desc:d,pic:p.dir+f});
+      const d=PRE_DESC[f];
+      if(d)lib.push({label:p.label,desc:d,pic:p.dir+f,g:(typeof PRE_GENDER!=="undefined"&&PRE_GENDER)?PRE_GENDER[f]:undefined});
         }
       }
       if(!lib.length)throw Error("内置特征库为空");
