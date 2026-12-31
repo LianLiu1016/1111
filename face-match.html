@@ -56,6 +56,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 @media(max-width:520px){.brand-divider{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script src="assets/pre_desc.js"></script>
 </head>
 <body>
 <header class="topbar"><div class="wrap bar"><a class="brand" href="index.html" title="返回作业目录"><span class="mark" aria-hidden="true"></span><span>我的 AI 学习笔记</span><span class="brand-divider">· 人脸相似度实验室</span></a></div></header>
@@ -204,7 +205,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <div class="camBox"><video id="camVideo" autoplay playsinline muted></video><div class="camBtns"><button class="camBtn" id="camOpen" type="button">📷 打开摄像头拍照</button><button class="primary" id="camShot" type="button" style="display:none"><span>拍一张</span></button><button class="camBtn" id="camStop" type="button" style="display:none">关闭摄像头</button></div></div>
 <div class="privacy"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 4 5v4.4c0 4 2.4 6.7 6 8.1 3.6-1.4 6-4.1 6-8.1V5l-6-2.5Z" stroke="currentColor" stroke-width="1.5"/></svg><span>本功能同样完全本地运行，关闭页面后立即清除。</span></div></article>
 <article class="card section"><div class="head"><div><span class="kicker">PLAY</span><h2>这个板块能玩什么？</h2><p>两个基于同一套人脸特征的趣味功能，与"找人 / 核对"共用底层模型。</p></div></div>
-<div class="expBox low" style="margin-bottom:10px"><b>🔍 我最像谁</b><ul><li>页面内置了 5 位嘉宾的人脸特征库（15 张照片的特征提前算好、直接打包在网页里，无需等待建立）</li><li>上传自拍后按特征距离排序，告诉你和哪 3 位最像、像到什么程度</li></ul></div>
+<div class="expBox low" style="margin-bottom:10px"><b>🔍 我最像谁</b><ul><li>页面内置了<b>几百位中国名人</b>的人脸特征库（歌手/演员/运动员/企业家/科学家/作家等，特征提前离线算好、打包在 assets/pre_desc.js 里，打开即可用，无需等待建立）</li><li>上传自拍后按特征距离排序，告诉你和哪 3 位名人最像、像到什么程度</li><li>名人照片来自百度百科词条头图及公开网络图片，仅用于教学演示</li></ul></div>
 <div class="expBox high"><b>🎭 读懂你的脸</b><ul><li>同一张照片还能估计：表情（7 类）、年龄、性别</li><li>这些是深度模型的"猜测"，准确率有限，结果仅供娱乐</li></ul></div>
 <p class="expNote">创新点：大多数在线人脸演示只做"两张脸像不像"，本站把同一套 128 维特征同时用于检索、核对、相似度排名和属性估计——全部在浏览器本地完成，无需注册、无服务器参与。</p></article>
 </div>
@@ -217,7 +218,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <div class="panel" id="gamePanel">
 <div class="grid">
 <article class="card section"><div class="head"><div><span class="kicker">GAME</span><h2>你和 AI，谁更会认脸？</h2><p>每一题给你看两张脸，你先猜"同一人 / 不同人"，AI 再用特征距离给出它的判断（距离 ≤ 0.50 判同一人）。共 8 题，由易到难。</p></div><span class="count" id="gameRound">尚未开始</span></div>
-<div class="expBox low" style="margin-bottom:10px"><b>🎯 怎么玩</b><ul><li>题库特征已直接内置在网页里，<b>打开即可开玩，不用等模型下载</b>；模型会在你答题时于后台悄悄更新</li><li>题目全部来自内置嘉宾库的真实照片，同一人/不同人各占一半</li><li>你先作答，AI 的答案和特征距离会当场揭晓，并累计双方比分</li></ul></div>
+<div class="expBox low" style="margin-bottom:10px"><b>🎯 怎么玩</b><ul><li>题库特征已直接内置在网页里，<b>打开即可开玩，不用等模型下载</b>；模型会在你答题时于后台悄悄更新</li><li>题目全部来自内置名人库的真实照片，同一人/不同人各占一半</li><li>你先作答，AI 的答案和特征距离会当场揭晓，并累计双方比分</li></ul></div>
 <div class="expBox high"><b>💡 这个游戏想让你发现什么</b><ul><li>人容易被发型、眼镜、背景、表情干扰，AI 完全不看这些，只看五官结构</li><li>但"撞脸"的两个人（特征距离很近）AI 反而会犯错——这正是上次实验里"距离 0.395 的困难陌生人"现象的重演</li></ul></div>
 <p class="expNote">设计说明：题目按特征距离分了三档难度（简单/中等/困难），困难题专挑"人眼好判、AI 犹豫"或"AI 轻松、人眼误判"的照片对——玩几轮你就能亲身体会人和 AI 各自的盲区。</p></article>
 </div>
@@ -272,7 +273,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 </article>
 </div>
 </main>
-<footer class="footer"><div class="wrap foot"><span>识别引擎：<a href="https://github.com/vladmandic/face-api" target="_blank" rel="noopener">FaceAPI</a> · MIT · 识别模型首次使用需联网下载；对战题库特征已内置，离线也能玩。</span><span>内置嘉宾库仅用于演示与游戏；请只处理你有权使用的照片。 · <a href="index.html">返回作业目录</a></span></div></footer>
+<footer class="footer"><div class="wrap foot"><span>识别引擎：<a href="https://github.com/vladmandic/face-api" target="_blank" rel="noopener">FaceAPI</a> · MIT · 识别模型首次使用需联网下载；题库特征已内置，离线也能玩。</span><span>名人库照片来自百度百科词条头图及公开网络图片，仅用于教学演示；请只处理你有权使用的照片。 · <a href="index.html">返回作业目录</a></span></div></footer>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (function(){
@@ -386,18 +387,268 @@ window.addEventListener("beforeunload",()=>{revoke(S.target);S.gallery.forEach(r
 (function(){
 const $=function(id){return document.getElementById(id)};
 const MODEL_BASE="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
-const FACE_BASE="assets/lookalike/";
 // 内置嘉宾人脸库：每人 3 张照片，标签用外观称呼，不涉及真实身份
 const PEOPLE=[
- {key:"p1",label:"戴眼镜的男嘉宾",files:["p1_1.jpg","p1_2.jpg","p1_3.jpg"]},
- {key:"p2",label:"秃顶大叔",files:["p2_1.jpg","p2_2.jpg","p2_3.jpg"]},
- {key:"p3",label:"戴帽子的女嘉宾",files:["p3_1.jpg","p3_2.jpg","p3_3.jpg"]},
- {key:"p4",label:"女教授",files:["p4_1.jpg","p4_2.jpg","p4_3.jpg"]},
- {key:"p5",label:"棒球帽女生",files:["p5_1.jpg","p5_2.jpg","p5_3.jpg"]}
+ {key:"p1",label:"戴眼镜的男嘉宾",dir:"assets/lookalike/",files:["p1_1.jpg","p1_2.jpg","p1_3.jpg"]},
+ {key:"p2",label:"秃顶大叔",dir:"assets/lookalike/",files:["p2_1.jpg","p2_2.jpg","p2_3.jpg"]},
+ {key:"p3",label:"戴帽子的女嘉宾",dir:"assets/lookalike/",files:["p3_1.jpg","p3_2.jpg","p3_3.jpg"]},
+ {key:"p4",label:"女教授",dir:"assets/lookalike/",files:["p4_1.jpg","p4_2.jpg","p4_3.jpg"]},
+ {key:"p5",label:"棒球帽女生",dir:"assets/lookalike/",files:["p5_1.jpg","p5_2.jpg","p5_3.jpg"]},
+ {key:"c002",label:"成龙（演员）",dir:"assets/celebs/",files:["c002.jpg","c002_2.jpg"]},
+ {key:"c003",label:"周星驰（演员）",dir:"assets/celebs/",files:["c003.jpg","c003_2.jpg"]},
+ {key:"c006",label:"张学友（演员）",dir:"assets/celebs/",files:["c006.jpg"]},
+ {key:"c007",label:"郭富城（演员）",dir:"assets/celebs/",files:["c007.jpg"]},
+ {key:"c008",label:"黎明（演员）",dir:"assets/celebs/",files:["c008.jpg"]},
+ {key:"c009",label:"古天乐（演员）",dir:"assets/celebs/",files:["c009.jpg"]},
+ {key:"c010",label:"刘青云（演员）",dir:"assets/celebs/",files:["c010.jpg"]},
+ {key:"c011",label:"张家辉（演员）",dir:"assets/celebs/",files:["c011.jpg"]},
+ {key:"c014",label:"彭于晏（演员）",dir:"assets/celebs/",files:["c014.jpg"]},
+ {key:"c015",label:"吴彦祖（演员）",dir:"assets/celebs/",files:["c015.jpg"]},
+ {key:"c016",label:"张智霖（演员）",dir:"assets/celebs/",files:["c016.jpg"]},
+ {key:"c018",label:"曾志伟（演员）",dir:"assets/celebs/",files:["c018.jpg"]},
+ {key:"c019",label:"洪金宝（演员）",dir:"assets/celebs/",files:["c019.jpg"]},
+ {key:"c020",label:"郑伊健（演员）",dir:"assets/celebs/",files:["c020.jpg"]},
+ {key:"c021",label:"黄渤（演员）",dir:"assets/celebs/",files:["c021.jpg"]},
+ {key:"c022",label:"徐峥（演员）",dir:"assets/celebs/",files:["c022.jpg"]},
+ {key:"c023",label:"沈腾（演员）",dir:"assets/celebs/",files:["c023.jpg"]},
+ {key:"c024",label:"王宝强（演员）",dir:"assets/celebs/",files:["c024.jpg"]},
+ {key:"c026",label:"陈坤（演员）",dir:"assets/celebs/",files:["c026.jpg"]},
+ {key:"c028",label:"张涵予（演员）",dir:"assets/celebs/",files:["c028.jpg"]},
+ {key:"c029",label:"段奕宏（演员）",dir:"assets/celebs/",files:["c029.jpg"]},
+ {key:"c030",label:"张译（演员）",dir:"assets/celebs/",files:["c030.jpg"]},
+ {key:"c031",label:"于和伟（演员）",dir:"assets/celebs/",files:["c031.jpg"]},
+ {key:"c032",label:"雷佳音（演员）",dir:"assets/celebs/",files:["c032.jpg"]},
+ {key:"c033",label:"郭京飞（演员）",dir:"assets/celebs/",files:["c033.jpg"]},
+ {key:"c034",label:"王凯（演员）",dir:"assets/celebs/",files:["c034.jpg"]},
+ {key:"c037",label:"霍建华（演员）",dir:"assets/celebs/",files:["c037.jpg"]},
+ {key:"c038",label:"钟汉良（演员）",dir:"assets/celebs/",files:["c038.jpg"]},
+ {key:"c039",label:"杨洋（演员）",dir:"assets/celebs/",files:["c039.jpg"]},
+ {key:"c040",label:"肖战（演员）",dir:"assets/celebs/",files:["c040.jpg"]},
+ {key:"c041",label:"王一博（演员）",dir:"assets/celebs/",files:["c041.jpg"]},
+ {key:"c042",label:"朱一龙（演员）",dir:"assets/celebs/",files:["c042.jpg"]},
+ {key:"c045",label:"白敬亭（演员）",dir:"assets/celebs/",files:["c045.jpg"]},
+ {key:"c047",label:"刘昊然（演员）",dir:"assets/celebs/",files:["c047.jpg"]},
+ {key:"c049",label:"易烊千玺（演员）",dir:"assets/celebs/",files:["c049.jpg"]},
+ {key:"c050",label:"王俊凯（演员）",dir:"assets/celebs/",files:["c050.jpg"]},
+ {key:"c053",label:"鹿晗（演员）",dir:"assets/celebs/",files:["c053.jpg"]},
+ {key:"c055",label:"黄晓明（演员）",dir:"assets/celebs/",files:["c055.jpg"]},
+ {key:"c056",label:"陈晓（演员）",dir:"assets/celebs/",files:["c056.jpg"]},
+ {key:"c058",label:"林更新（演员）",dir:"assets/celebs/",files:["c058.jpg"]},
+ {key:"c059",label:"赵又廷（演员）",dir:"assets/celebs/",files:["c059.jpg"]},
+ {key:"c060",label:"阮经天（演员）",dir:"assets/celebs/",files:["c060.jpg"]},
+ {key:"c061",label:"巩俐（女演员）",dir:"assets/celebs/",files:["c061.jpg"]},
+ {key:"c062",label:"章子怡（女演员）",dir:"assets/celebs/",files:["c062.jpg"]},
+ {key:"c063",label:"舒淇（女演员）",dir:"assets/celebs/",files:["c063.jpg"]},
+ {key:"c064",label:"林青霞（女演员）",dir:"assets/celebs/",files:["c064.jpg"]},
+ {key:"c065",label:"王祖贤（女演员）",dir:"assets/celebs/",files:["c065.jpg"]},
+ {key:"c066",label:"刘嘉玲（女演员）",dir:"assets/celebs/",files:["c066.jpg"]},
+ {key:"c067",label:"张曼玉（女演员）",dir:"assets/celebs/",files:["c067.jpg"]},
+ {key:"c068",label:"汤唯（女演员）",dir:"assets/celebs/",files:["c068.jpg"]},
+ {key:"c069",label:"高圆圆（女演员）",dir:"assets/celebs/",files:["c069.jpg"]},
+ {key:"c070",label:"佟丽娅（女演员）",dir:"assets/celebs/",files:["c070.jpg"]},
+ {key:"c071",label:"古力娜扎（女演员）",dir:"assets/celebs/",files:["c071.jpg"]},
+ {key:"c072",label:"刘亦菲（女演员）",dir:"assets/celebs/",files:["c072.jpg","c072_2.jpg"]},
+ {key:"c073",label:"杨幂（女演员）",dir:"assets/celebs/",files:["c073.jpg"]},
+ {key:"c074",label:"迪丽热巴（女演员）",dir:"assets/celebs/",files:["c074.jpg"]},
+ {key:"c076",label:"杨紫（女演员）",dir:"assets/celebs/",files:["c076.jpg"]},
+ {key:"c077",label:"关晓彤（女演员）",dir:"assets/celebs/",files:["c077.jpg"]},
+ {key:"c080",label:"张子枫（女演员）",dir:"assets/celebs/",files:["c080.jpg"]},
+ {key:"c082",label:"马思纯（女演员）",dir:"assets/celebs/",files:["c082.jpg"]},
+ {key:"c083",label:"倪妮（女演员）",dir:"assets/celebs/",files:["c083.jpg"]},
+ {key:"c084",label:"刘诗诗（女演员）",dir:"assets/celebs/",files:["c084.jpg"]},
+ {key:"c086",label:"景甜（女演员）",dir:"assets/celebs/",files:["c086.jpg"]},
+ {key:"c088",label:"赵露思（女演员）",dir:"assets/celebs/",files:["c088.jpg"]},
+ {key:"c090",label:"袁泉（女演员）",dir:"assets/celebs/",files:["c090.jpg"]},
+ {key:"c092",label:"梅婷（女演员）",dir:"assets/celebs/",files:["c092.jpg"]},
+ {key:"c093",label:"海清（女演员）",dir:"assets/celebs/",files:["c093.jpg"]},
+ {key:"c094",label:"咏梅（女演员）",dir:"assets/celebs/",files:["c094.jpg"]},
+ {key:"c095",label:"蒋雯丽（女演员）",dir:"assets/celebs/",files:["c095.jpg"]},
+ {key:"c096",label:"闫妮（女演员）",dir:"assets/celebs/",files:["c096.jpg"]},
+ {key:"c097",label:"姚晨（女演员）",dir:"assets/celebs/",files:["c097.jpg"]},
+ {key:"c098",label:"马伊琍（女演员）",dir:"assets/celebs/",files:["c098.jpg"]},
+ {key:"c100",label:"陈数（女演员）",dir:"assets/celebs/",files:["c100.jpg"]},
+ {key:"c102",label:"万茜（女演员）",dir:"assets/celebs/",files:["c102.jpg"]},
+ {key:"c104",label:"吴宣仪（女演员）",dir:"assets/celebs/",files:["c104.jpg"]},
+ {key:"c105",label:"鞠婧祎（女演员）",dir:"assets/celebs/",files:["c105.jpg"]},
+ {key:"c106",label:"金晨（女演员）",dir:"assets/celebs/",files:["c106.jpg"]},
+ {key:"c109",label:"秦岚（女演员）",dir:"assets/celebs/",files:["c109.jpg"]},
+ {key:"c111",label:"郑秀文（女演员）",dir:"assets/celebs/",files:["c111.jpg"]},
+ {key:"c113",label:"钟欣潼（女演员）",dir:"assets/celebs/",files:["c113.jpg"]},
+ {key:"c114",label:"周杰伦（歌手）",dir:"assets/celebs/",files:["c114.jpg"]},
+ {key:"c115",label:"林俊杰（歌手）",dir:"assets/celebs/",files:["c115.jpg","c115_2.jpg","c115_3.jpg"]},
+ {key:"c117",label:"薛之谦（歌手）",dir:"assets/celebs/",files:["c117.jpg"]},
+ {key:"c118",label:"周深（歌手）",dir:"assets/celebs/",files:["c118.jpg","c118_2.jpg","c118_3.jpg"]},
+ {key:"c119",label:"毛不易（歌手）",dir:"assets/celebs/",files:["c119.jpg"]},
+ {key:"c120",label:"李宇春（歌手）",dir:"assets/celebs/",files:["c120.jpg"]},
+ {key:"c122",label:"华晨宇（歌手）",dir:"assets/celebs/",files:["c122.jpg"]},
+ {key:"c124",label:"陈奕迅（歌手）",dir:"assets/celebs/",files:["c124.jpg","c124_2.jpg","c124_3.jpg"]},
+ {key:"c125",label:"王菲（歌手）",dir:"assets/celebs/",files:["c125.jpg"]},
+ {key:"c126",label:"那英（歌手）",dir:"assets/celebs/",files:["c126.jpg"]},
+ {key:"c127",label:"韩红（歌手）",dir:"assets/celebs/",files:["c127.jpg"]},
+ {key:"c128",label:"孙楠（歌手）",dir:"assets/celebs/",files:["c128.jpg"]},
+ {key:"c129",label:"汪峰（歌手）",dir:"assets/celebs/",files:["c129.jpg"]},
+ {key:"c130",label:"李荣浩（歌手）",dir:"assets/celebs/",files:["c130.jpg"]},
+ {key:"c131",label:"张杰（歌手）",dir:"assets/celebs/",files:["c131.jpg"]},
+ {key:"c134",label:"蔡依林（歌手）",dir:"assets/celebs/",files:["c134.jpg"]},
+ {key:"c135",label:"田馥甄（歌手）",dir:"assets/celebs/",files:["c135.jpg"]},
+ {key:"c136",label:"杨丞琳（歌手）",dir:"assets/celebs/",files:["c136.jpg"]},
+ {key:"c137",label:"张韶涵（歌手）",dir:"assets/celebs/",files:["c137.jpg"]},
+ {key:"c140",label:"萧敬腾（歌手）",dir:"assets/celebs/",files:["c140.jpg"]},
+ {key:"c141",label:"陶喆（歌手）",dir:"assets/celebs/",files:["c141.jpg"]},
+ {key:"c143",label:"刀郎（歌手）",dir:"assets/celebs/",files:["c143.jpg"]},
+ {key:"c144",label:"许嵩（歌手）",dir:"assets/celebs/",files:["c144.jpg"]},
+ {key:"c145",label:"汪苏泷（歌手）",dir:"assets/celebs/",files:["c145.jpg"]},
+ {key:"c146",label:"张碧晨（歌手）",dir:"assets/celebs/",files:["c146.jpg"]},
+ {key:"c147",label:"单依纯（歌手）",dir:"assets/celebs/",files:["c147.jpg"]},
+ {key:"c148",label:"周传雄（歌手）",dir:"assets/celebs/",files:["c148.jpg"]},
+ {key:"c149",label:"任贤齐（歌手）",dir:"assets/celebs/",files:["c149.jpg"]},
+ {key:"c150",label:"齐秦（歌手）",dir:"assets/celebs/",files:["c150.jpg"]},
+ {key:"c152",label:"孙燕姿（歌手）",dir:"assets/celebs/",files:["c152.jpg"]},
+ {key:"c154",label:"莫文蔚（歌手）",dir:"assets/celebs/",files:["c154.jpg"]},
+ {key:"c159",label:"李宗盛（歌手）",dir:"assets/celebs/",files:["c159.jpg"]},
+ {key:"c160",label:"崔健（歌手）",dir:"assets/celebs/",files:["c160.jpg"]},
+ {key:"c161",label:"朴树（歌手）",dir:"assets/celebs/",files:["c161.jpg"]},
+ {key:"c163",label:"郑钧（歌手）",dir:"assets/celebs/",files:["c163.jpg"]},
+ {key:"c165",label:"腾格尔（歌手）",dir:"assets/celebs/",files:["c165.jpg"]},
+ {key:"c170",label:"张艺谋（导演）",dir:"assets/celebs/",files:["c170.jpg"]},
+ {key:"c172",label:"冯小刚（导演）",dir:"assets/celebs/",files:["c172.jpg"]},
+ {key:"c173",label:"姜文（导演）",dir:"assets/celebs/",files:["c173.jpg"]},
+ {key:"c174",label:"宁浩（导演）",dir:"assets/celebs/",files:["c174.jpg"]},
+ {key:"c175",label:"贾玲（导演）",dir:"assets/celebs/",files:["c175.jpg"]},
+ {key:"c176",label:"徐克（导演）",dir:"assets/celebs/",files:["c176.jpg"]},
+ {key:"c177",label:"吴宇森（导演）",dir:"assets/celebs/",files:["c177.jpg"]},
+ {key:"c180",label:"李安（导演）",dir:"assets/celebs/",files:["c180.jpg"]},
+ {key:"c181",label:"陈思诚（导演）",dir:"assets/celebs/",files:["c181.jpg"]},
+ {key:"c184",label:"汪涵（主持人）",dir:"assets/celebs/",files:["c184.jpg"]},
+ {key:"c185",label:"董卿（主持人）",dir:"assets/celebs/",files:["c185.jpg"]},
+ {key:"c186",label:"白岩松（主持人）",dir:"assets/celebs/",files:["c186.jpg"]},
+ {key:"c187",label:"康辉（主持人）",dir:"assets/celebs/",files:["c187.jpg"]},
+ {key:"c188",label:"尼格买提（主持人）",dir:"assets/celebs/",files:["c188.jpg"]},
+ {key:"c189",label:"谢娜（主持人）",dir:"assets/celebs/",files:["c189.jpg"]},
+ {key:"c190",label:"华少（主持人）",dir:"assets/celebs/",files:["c190.jpg"]},
+ {key:"c191",label:"孟非（主持人）",dir:"assets/celebs/",files:["c191.jpg"]},
+ {key:"c192",label:"郭德纲（喜剧）",dir:"assets/celebs/",files:["c192.jpg"]},
+ {key:"c194",label:"岳云鹏（喜剧）",dir:"assets/celebs/",files:["c194.jpg"]},
+ {key:"c195",label:"郭麒麟（喜剧）",dir:"assets/celebs/",files:["c195.jpg"]},
+ {key:"c197",label:"宋丹丹（喜剧）",dir:"assets/celebs/",files:["c197.jpg"]},
+ {key:"c198",label:"潘长江（喜剧）",dir:"assets/celebs/",files:["c198.jpg"]},
+ {key:"c199",label:"郭冬临（喜剧）",dir:"assets/celebs/",files:["c199.jpg"]},
+ {key:"c200",label:"姚明（运动员）",dir:"assets/celebs/",files:["c200.jpg","c200_2.jpg","c200_3.jpg"]},
+ {key:"c201",label:"刘翔（运动员）",dir:"assets/celebs/",files:["c201.jpg"]},
+ {key:"c202",label:"李娜（运动员）",dir:"assets/celebs/",files:["c202.jpg"]},
+ {key:"c203",label:"林丹（运动员）",dir:"assets/celebs/",files:["c203.jpg"]},
+ {key:"c204",label:"苏炳添（运动员）",dir:"assets/celebs/",files:["c204.jpg"]},
+ {key:"c205",label:"马龙（运动员）",dir:"assets/celebs/",files:["c205.jpg","c205_2.jpg","c205_3.jpg"]},
+ {key:"c206",label:"樊振东（运动员）",dir:"assets/celebs/",files:["c206.jpg"]},
+ {key:"c207",label:"许昕（运动员）",dir:"assets/celebs/",files:["c207.jpg"]},
+ {key:"c208",label:"孙颖莎（运动员）",dir:"assets/celebs/",files:["c208.jpg"]},
+ {key:"c209",label:"陈梦（运动员）",dir:"assets/celebs/",files:["c209.jpg"]},
+ {key:"c210",label:"王楚钦（运动员）",dir:"assets/celebs/",files:["c210.jpg"]},
+ {key:"c211",label:"全红婵（运动员）",dir:"assets/celebs/",files:["c211.jpg"]},
+ {key:"c212",label:"谷爱凌（运动员）",dir:"assets/celebs/",files:["c212.jpg"]},
+ {key:"c215",label:"张伟丽（运动员）",dir:"assets/celebs/",files:["c215.jpg"]},
+ {key:"c217",label:"郎平（运动员）",dir:"assets/celebs/",files:["c217.jpg"]},
+ {key:"c218",label:"朱婷（运动员）",dir:"assets/celebs/",files:["c218.jpg"]},
+ {key:"c219",label:"郭晶晶（运动员）",dir:"assets/celebs/",files:["c219.jpg"]},
+ {key:"c221",label:"柯洁（运动员）",dir:"assets/celebs/",files:["c221.jpg"]},
+ {key:"c222",label:"李宁（运动员）",dir:"assets/celebs/",files:["c222.jpg"]},
+ {key:"c223",label:"刘国梁（运动员）",dir:"assets/celebs/",files:["c223.jpg"]},
+ {key:"c224",label:"张怡宁（运动员）",dir:"assets/celebs/",files:["c224.jpg"]},
+ {key:"c226",label:"王治郅（运动员）",dir:"assets/celebs/",files:["c226.jpg"]},
+ {key:"c227",label:"刘诗雯（运动员）",dir:"assets/celebs/",files:["c227.jpg"]},
+ {key:"c228",label:"李景亮（运动员）",dir:"assets/celebs/",files:["c228.jpg"]},
+ {key:"c229",label:"张镇麟（运动员）",dir:"assets/celebs/",files:["c229.jpg"]},
+ {key:"c230",label:"马云（企业家）",dir:"assets/celebs/",files:["c230.jpg","c230_2.jpg","c230_3.jpg"]},
+ {key:"c231",label:"马化腾（企业家）",dir:"assets/celebs/",files:["c231.jpg"]},
+ {key:"c232",label:"雷军（企业家）",dir:"assets/celebs/",files:["c232.jpg"]},
+ {key:"c233",label:"董明珠（企业家）",dir:"assets/celebs/",files:["c233.jpg"]},
+ {key:"c234",label:"刘强东（企业家）",dir:"assets/celebs/",files:["c234.jpg"]},
+ {key:"c235",label:"张一鸣（企业家）",dir:"assets/celebs/",files:["c235.jpg"]},
+ {key:"c236",label:"王兴（企业家）",dir:"assets/celebs/",files:["c236.jpg"]},
+ {key:"c237",label:"李彦宏（企业家）",dir:"assets/celebs/",files:["c237.jpg"]},
+ {key:"c238",label:"曹德旺（企业家）",dir:"assets/celebs/",files:["c238.jpg"]},
+ {key:"c239",label:"张朝阳（企业家）",dir:"assets/celebs/",files:["c239.jpg"]},
+ {key:"c240",label:"俞敏洪（企业家）",dir:"assets/celebs/",files:["c240.jpg"]},
+ {key:"c241",label:"罗永浩（企业家）",dir:"assets/celebs/",files:["c241.jpg"]},
+ {key:"c242",label:"钟南山（科学家）",dir:"assets/celebs/",files:["c242.jpg"]},
+ {key:"c243",label:"屠呦呦（科学家）",dir:"assets/celebs/",files:["c243.jpg"]},
+ {key:"c244",label:"袁隆平（科学家）",dir:"assets/celebs/",files:["c244.jpg","c244_2.jpg","c244_3.jpg"]},
+ {key:"c247",label:"华罗庚（科学家）",dir:"assets/celebs/",files:["c247.jpg"]},
+ {key:"c248",label:"陈景润（科学家）",dir:"assets/celebs/",files:["c248.jpg"]},
+ {key:"c249",label:"李四光（科学家）",dir:"assets/celebs/",files:["c249.jpg"]},
+ {key:"c250",label:"杨振宁（科学家）",dir:"assets/celebs/",files:["c250.jpg"]},
+ {key:"c251",label:"施一公（科学家）",dir:"assets/celebs/",files:["c251.jpg"]},
+ {key:"c252",label:"黄旭华（科学家）",dir:"assets/celebs/",files:["c252.jpg"]},
+ {key:"c253",label:"于敏（科学家）",dir:"assets/celebs/",files:["c253.jpg"]},
+ {key:"c254",label:"孙家栋（科学家）",dir:"assets/celebs/",files:["c254.jpg"]},
+ {key:"c255",label:"竺可桢（科学家）",dir:"assets/celebs/",files:["c255.jpg"]},
+ {key:"c256",label:"苏步青（科学家）",dir:"assets/celebs/",files:["c256.jpg"]},
+ {key:"c258",label:"严济慈（科学家）",dir:"assets/celebs/",files:["c258.jpg"]},
+ {key:"c259",label:"周光召（科学家）",dir:"assets/celebs/",files:["c259.jpg"]},
+ {key:"c260",label:"莫言（作家）",dir:"assets/celebs/",files:["c260.jpg","c260_2.jpg","c260_3.jpg"]},
+ {key:"c261",label:"余华（作家）",dir:"assets/celebs/",files:["c261.jpg"]},
+ {key:"c262",label:"刘慈欣（作家）",dir:"assets/celebs/",files:["c262.jpg","c262_2.jpg","c262_3.jpg"]},
+ {key:"c263",label:"金庸（作家）",dir:"assets/celebs/",files:["c263.jpg"]},
+ {key:"c265",label:"郭敬明（作家）",dir:"assets/celebs/",files:["c265.jpg"]},
+ {key:"c266",label:"郑渊洁（作家）",dir:"assets/celebs/",files:["c266.jpg"]},
+ {key:"c267",label:"杨绛（作家）",dir:"assets/celebs/",files:["c267.jpg"]},
+ {key:"c268",label:"毕淑敏（作家）",dir:"assets/celebs/",files:["c268.jpg"]},
+ {key:"c269",label:"迟子建（作家）",dir:"assets/celebs/",files:["c269.jpg"]},
+ {key:"c270",label:"麦家（作家）",dir:"assets/celebs/",files:["c270.jpg"]},
+ {key:"c271",label:"刘震云（作家）",dir:"assets/celebs/",files:["c271.jpg"]},
+ {key:"c272",label:"苏童（作家）",dir:"assets/celebs/",files:["c272.jpg"]},
+ {key:"c274",label:"王安忆（作家）",dir:"assets/celebs/",files:["c274.jpg"]},
+ {key:"c275",label:"贾平凹（作家）",dir:"assets/celebs/",files:["c275.jpg"]},
+ {key:"c276",label:"陈忠实（作家）",dir:"assets/celebs/",files:["c276.jpg"]},
+ {key:"c277",label:"梁晓声（作家）",dir:"assets/celebs/",files:["c277.jpg"]},
+ {key:"c278",label:"三毛（作家）",dir:"assets/celebs/",files:["c278.jpg"]},
+ {key:"c279",label:"席慕蓉（作家）",dir:"assets/celebs/",files:["c279.jpg"]},
+ {key:"c280",label:"余秋雨（作家）",dir:"assets/celebs/",files:["c280.jpg"]},
+ {key:"c281",label:"琼瑶（作家）",dir:"assets/celebs/",files:["c281.jpg"]},
+ {key:"c284",label:"蔡崇达（作家）",dir:"assets/celebs/",files:["c284.jpg"]},
+ {key:"c286",label:"齐白石（艺术家）",dir:"assets/celebs/",files:["c286.jpg"]},
+ {key:"c287",label:"徐悲鸿（艺术家）",dir:"assets/celebs/",files:["c287.jpg"]},
+ {key:"c289",label:"吴冠中（艺术家）",dir:"assets/celebs/",files:["c289.jpg"]},
+ {key:"c290",label:"黄永玉（艺术家）",dir:"assets/celebs/",files:["c290.jpg"]},
+ {key:"c291",label:"范曾（艺术家）",dir:"assets/celebs/",files:["c291.jpg"]},
+ {key:"c292",label:"冷军（艺术家）",dir:"assets/celebs/",files:["c292.jpg"]},
+ {key:"c293",label:"陈丹青（艺术家）",dir:"assets/celebs/",files:["c293.jpg"]},
+ {key:"c294",label:"梅兰芳（艺术家）",dir:"assets/celebs/",files:["c294.jpg"]},
+ {key:"c295",label:"聂耳（艺术家）",dir:"assets/celebs/",files:["c295.jpg"]},
+ {key:"c296",label:"冼星海（艺术家）",dir:"assets/celebs/",files:["c296.jpg"]},
+ {key:"c297",label:"郎朗（艺术家）",dir:"assets/celebs/",files:["c297.jpg"]},
+ {key:"c298",label:"吕思清（艺术家）",dir:"assets/celebs/",files:["c298.jpg"]},
+ {key:"c300",label:"鲁迅（近代文化名人）",dir:"assets/celebs/",files:["c300.jpg"]},
+ {key:"c301",label:"胡适（近代文化名人）",dir:"assets/celebs/",files:["c301.jpg"]},
+ {key:"c302",label:"老舍（近代文化名人）",dir:"assets/celebs/",files:["c302.jpg"]},
+ {key:"c303",label:"巴金（近代文化名人）",dir:"assets/celebs/",files:["c303.jpg"]},
+ {key:"c304",label:"冰心（近代文化名人）",dir:"assets/celebs/",files:["c304.jpg"]},
+ {key:"c306",label:"徐志摩（近代文化名人）",dir:"assets/celebs/",files:["c306.jpg"]},
+ {key:"c307",label:"林徽因（近代文化名人）",dir:"assets/celebs/",files:["c307.jpg"]},
+ {key:"c308",label:"朱自清（近代文化名人）",dir:"assets/celebs/",files:["c308.jpg"]},
+ {key:"c309",label:"沈从文（近代文化名人）",dir:"assets/celebs/",files:["c309.jpg"]},
+ {key:"c311",label:"傅雷（近代文化名人）",dir:"assets/celebs/",files:["c311.jpg"]},
+ {key:"c312",label:"闻一多（近代文化名人）",dir:"assets/celebs/",files:["c312.jpg"]},
+ {key:"c313",label:"丰子恺（近代文化名人）",dir:"assets/celebs/",files:["c313.jpg"]},
+ {key:"c314",label:"刘德华（补抓）",dir:"assets/celebs/",files:["c314.jpg"]},
+ {key:"c315",label:"周润发（补抓）",dir:"assets/celebs/",files:["c315.jpg"]},
+ {key:"c317",label:"刘烨（补抓）",dir:"assets/celebs/",files:["c317.jpg"]},
+ {key:"c319",label:"李现（补抓）",dir:"assets/celebs/",files:["c319.jpg"]},
+ {key:"c320",label:"张若昀（补抓）",dir:"assets/celebs/",files:["c320.jpg"]},
+ {key:"c321",label:"赵丽颖（补抓）",dir:"assets/celebs/",files:["c321.jpg"]},
+ {key:"c322",label:"谭松韵（补抓）",dir:"assets/celebs/",files:["c322.jpg"]},
+ {key:"c323",label:"邓紫棋（补抓）",dir:"assets/celebs/",files:["c323.jpg","c323_2.jpg","c323_3.jpg"]},
+ {key:"c324",label:"陈信宏（补抓）",dir:"assets/celebs/",files:["c324.jpg"]},
+ {key:"c325",label:"刘欢（补抓）",dir:"assets/celebs/",files:["c325.jpg"]},
+ {key:"c326",label:"梁静茹（补抓）",dir:"assets/celebs/",files:["c326.jpg"]},
+ {key:"c330",label:"赵本山（补抓）",dir:"assets/celebs/",files:["c330.jpg"]},
+ {key:"c331",label:"武磊（补抓）",dir:"assets/celebs/",files:["c331.jpg"]},
+ {key:"c332",label:"钱学森（补抓）",dir:"assets/celebs/",files:["c332.jpg"]},
+ {key:"c333",label:"邓稼先（补抓）",dir:"assets/celebs/",files:["c333.jpg"]}
 ];
 // 表情对应的表情符号
 const EMO={neutral:"😐",happy:"😄",sad:"😢",angry:"😠",fearful:"😨",disgusted:"🤢",surprised:"😲"};
-let lib=null,libPromise=null,extReady=false,funFile=null,funUrl=null;
+let lib=null,extReady=false,funFile=null,funUrl=null;
 
 // 确保基础模型已加载：主页面的模型是懒加载的，趣味页要自己触发加载
 // 加 90 秒超时保护：CDN 网络不好时明确报错，避免无限卡住
@@ -424,20 +675,20 @@ function switchTo(id){
     $(pair[0]).setAttribute("aria-selected",String(on));
     $(pair[1]).classList.toggle("active",on);
   });
-  // 第一次进入趣味页时，后台开始建库
-  if(id==="tabFun")ensureLib().catch(function(){});
+  // 第一次进入趣味页时，后台预加载识别模型（分析自拍时要用；库的特征是内置的，不用建库）
+  if(id==="tabFun")waitBase().catch(function(){});
   // 第一次进入对战页：题库特征已内置，直接能玩；识别模型趁答题的时间在后台慢慢下载
   if(id==="tabGame"){
     ensurePool().catch(function(e){
       $("gameStatus").textContent="题目准备失败："+((e&&e.message)?e.message:"未知原因")+"，请刷新页面重试。";
       console.log("game init error",e);
     });
-    // 后台悄悄建在线人脸库（下载约 12MB 模型），给趣味测一测提前热身，不影响对战
-    ensureLib().catch(function(){});
+    // 后台悄悄预加载识别模型，给趣味测一测提前热身，不影响对战
+    waitBase().catch(function(){});
   }
   // 双人有缘脸：模型在后台热身（首次需要下载），照片选好后才真正用到
   if(id==="tabDuo"){
-    ensureLib().catch(function(){});
+    waitBase().catch(function(){});
   }
 }
 TABS.forEach(function(pair){$(pair[0]).onclick=function(){switchTo(pair[0])}});
@@ -459,42 +710,10 @@ async function ensureExt(){
   await Promise.all([api.nets.faceExpressionNet.loadFromUri(MODEL_BASE),api.nets.ageGenderNet.loadFromUri(MODEL_BASE)]);
   extReady=true;
 }
-// 建立 5 位嘉宾的特征库（首次使用时自动执行，返回 Promise 方便等待）
-function ensureLib(){
-  if(!libPromise){
-    libPromise=(async function(){
-      await waitBase();
-      const api=window.faceapi;
-      const total=PEOPLE.length*PEOPLE[0].files.length;
-      let done=0;
-      lib=[];
-      for(const p of PEOPLE){
-        for(const f of p.files){
-          const im=await loadImg(FACE_BASE+f);
-          const faces=await api.detectAllFaces(im,opts(api)).withFaceLandmarks().withFaceDescriptors();
-          if(faces.length){
-            lib.push({label:p.label,desc:faces[0].descriptor,crop:cropFace(im,faces[0].detection)});
-          }
-          done++;
-          $("funStatus").textContent="正在建立嘉宾人脸库… "+done+"/"+total;
-          // 对战题库就绪后就不再往对战页写进度了，避免覆盖"直接开玩"的提示
-          if($("gameStatus")&&!pool)$("gameStatus").textContent="正在建立嘉宾人脸库… "+done+"/"+total+"（首次进入需先下载约 12MB 的人脸模型，请耐心等待）";
-        }
-      }
-      if(!lib.length)throw Error("嘉宾照片全部检测失败");
-      $("funStatus").textContent="嘉宾人脸库已就绪（"+lib.length+" 个特征）";
-    })().catch(function(e){
-      libPromise=null;
-      $("funStatus").textContent="人脸库建立失败，请刷新重试";
-      // 只有题库还没就绪（走了联网兜底路径）时，才把失败写上对战页；就绪后对战不受影响
-      if($("gameStatus")&&!pool)$("gameStatus").textContent="人脸库建立失败："+((e&&e.message)?e.message:"网络原因")+"。请刷新页面重试；若多次失败，建议换个网络（模型需要从 CDN 下载）。";
-      console.log("fun lib error",e);
-      throw e;
-    });
-  }
-  return libPromise;
-}
-// 分析自拍：先保证库和额外模型就绪，再做两组检测
+// 建库说明：库里所有照片的特征已提前离线算好、打包在 assets/pre_desc.js 里，
+// 网页打开时直接加载，无需运行时对每张照片跑模型（几百张跑不动）。
+// 分析自拍时只需要对"用户那一张"跑模型。
+// 分析自拍：只加载识别模型（分析自拍那一张），库的特征已提前算好内置，无需运行时建库
 $("funBtn").onclick=async function(){
   const btn=this;
   if(!funFile)return;
@@ -503,23 +722,27 @@ $("funBtn").onclick=async function(){
   const out=$("funOut");out.style.display="none";
   try{
     const api=window.faceapi;
-    await ensureLib();
+    await waitBase();
     await ensureExt();
-    if(!lib||!lib.length)throw Error("嘉宾人脸库还没建好，请稍候再试一次。");
+    if(typeof PRE_DESC==="undefined"||!PRE_DESC)throw Error("内置特征库没加载出来，请刷新页面重试。");
     const im=await loadImg(funUrl);
-    // 第一组：特征向量 → 找最像的嘉宾
+    // 第一组：特征向量 → 找最像的名人
     const dets=await api.detectAllFaces(im,opts(api)).withFaceLandmarks().withFaceDescriptors();
     if(!dets.length)throw Error("没有检测到人脸，请换一张更清晰的正面自拍。");
     const mine=dets[0].descriptor;
-    // 每位嘉宾取最小距离
+    // 和内置库的每张照片算距离（特征提前算好、直接打包在网页里），每人取最小距离
     const per={};
-    for(const it of lib){
-      let d=0;
-      for(let i=0;i<it.desc.length;i++){const diff=mine[i]-it.desc[i];d+=diff*diff}
-      d=Math.sqrt(d);
-      if(!per[it.label]||d<per[it.label].dist)per[it.label]={dist:d,crop:it.crop};
+    for(const p of PEOPLE){
+      for(const f of p.files){
+        const d=PRE_DESC[f];
+        if(!d)continue;
+        let dd=0;
+        for(let i=0;i<d.length;i++){const diff=mine[i]-d[i];dd+=diff*diff}
+        dd=Math.sqrt(dd);
+        if(!per[p.label]||dd<per[p.label].dist)per[p.label]={dist:dd,file:p.dir+f};
+      }
     }
-    const rank=Object.keys(per).map(function(k){return{label:k,dist:per[k].dist,crop:per[k].crop}});
+    const rank=Object.keys(per).map(function(k){return{label:k,dist:per[k].dist,file:per[k].file}});
     rank.sort(function(a,b){return a.dist-b.dist});
     // 第二组：表情 + 年龄性别
     const single=await api.detectSingleFace(im,opts(api)).withFaceExpressions().withAgeAndGender();
@@ -529,7 +752,7 @@ $("funBtn").onclick=async function(){
       const pct=Math.round(Math.max(0,Math.min(1,1-it.dist))*100);
       const row=document.createElement("div");row.className="funRow";
       const rk=document.createElement("span");rk.className="funRank";rk.textContent=i+1;
-      const img=document.createElement("img");img.src=it.crop;img.alt=it.label;
+      const img=document.createElement("img");img.src=it.file;img.alt=it.label;
       const info=document.createElement("div");info.className="finfo";
       const lb=document.createElement("div");lb.className="flabel";lb.textContent=it.label;
       const tr=document.createElement("div");tr.className="ftrack";
@@ -729,28 +952,7 @@ $("duoBtn").onclick=async function(){
     btn.disabled=false;btn.querySelector("span").textContent="测缘分距离";duoReady();
   }
 };
-// 内置嘉宾特征库：下面是 15 张嘉宾照片提前算好的 128 维特征向量
-// （用和网页相同的 face-api 模型离线算好后直接写进网页），
-// 所以"人机对战"打开就能出题，不用先下载模型和照片；
-// 照片本身仍从 assets/lookalike/ 加载，只用来显示，不参与计算。
-// 键名 = 照片文件名，和上面 PEOPLE 里的 files 一一对应。
-const PRE_DESC={
-"p1_1.jpg":[-0.0455,0.0846,0.0479,-0.053,-0.038,-0.0626,-0.1045,-0.1539,0.0766,-0.1604,0.2143,-0.0476,-0.1754,-0.052,-0.0249,0.1697,-0.2154,-0.0931,-0.0902,-0.0255,0.1101,0.0046,0.0255,-0.0115,-0.1098,-0.3007,-0.1189,-0.0209,0.0268,-0.0244,-0.0826,0.001,-0.1419,-0.0446,0.04,0.1236,-0.0393,-0.0753,0.1603,0.016,-0.1564,0.0705,0.0149,0.2312,0.2273,0.0704,0.0472,-0.1574,0.1069,-0.2291,0.0183,0.1494,0.0555,0.1163,-0.0024,-0.0787,0.0583,0.1262,-0.0945,0.035,0.1367,-0.0971,0.0248,-0.0524,0.2489,0.1086,-0.1453,-0.1403,0.1074,-0.1349,-0.1671,-0.0774,-0.1494,-0.1498,-0.3261,0.0058,0.3979,0.1291,-0.2054,0.0278,-0.0598,0.017,0.1853,0.1359,-0.0496,-0.014,-0.0786,0.0123,0.2823,-0.0852,-0.0376,0.2042,-0.0004,0.1172,0.0455,0.0165,-0.0729,0.0329,-0.1468,0.0199,0.0322,-0.0621,0.0204,0.1729,-0.105,0.1619,-0.0374,0.0323,0.0591,0.0213,-0.1409,-0.0858,0.1242,-0.1485,0.1955,0.2554,0.0932,0.0877,0.1747,0.1301,0.0067,0.0732,-0.2185,-0.0304,0.0568,0.0395,0.0563,0.0212],
-"p1_2.jpg":[-0.1019,0.074,0.0662,-0.0747,-0.003,-0.1012,-0.0758,-0.1392,0.1042,-0.1635,0.22,-0.0735,-0.2123,-0.026,-0.0313,0.1771,-0.2356,-0.073,-0.1302,-0.0191,0.0951,-0.0102,0.0124,-0.0143,-0.0534,-0.2873,-0.0808,-0.0079,0.0294,-0.0237,-0.1215,0.0242,-0.1322,-0.074,0.0214,0.1143,-0.054,-0.0596,0.1717,0.014,-0.1868,0.058,-0.0039,0.2476,0.2396,0.0946,-0.0197,-0.1533,0.1297,-0.3048,0.0227,0.1536,0.0749,0.0908,0.0112,-0.1043,0.0859,0.0493,-0.152,0.0061,0.1781,-0.1374,0.01,-0.0548,0.201,0.144,-0.1438,-0.1108,0.1037,-0.1374,-0.1131,-0.0675,-0.1114,-0.169,-0.3237,-0.0209,0.389,0.1529,-0.1777,0.0181,-0.0686,-0.001,0.2077,0.1168,-0.0861,-0.0039,-0.0885,0.0104,0.2106,-0.0775,-0.0527,0.2079,0.0211,0.1003,0.0453,0.0388,-0.0716,0.016,-0.1743,0.0339,0.05,-0.0645,0.0247,0.1449,-0.1025,0.1685,-0.0268,0.046,0.0564,-0.0155,-0.1123,-0.0715,0.0843,-0.1424,0.1566,0.2467,0.086,0.0916,0.1556,0.0858,0.0073,0.0656,-0.2233,-0.0508,0.0596,0.0731,0.0776,0.0434],
-"p1_3.jpg":[-0.0842,0.0839,0.0678,-0.0715,-0.0554,-0.0561,-0.084,-0.1598,0.0845,-0.151,0.1966,-0.0713,-0.1899,-0.0486,-0.0389,0.1719,-0.2081,-0.1148,-0.0973,-0.0179,0.1146,0.012,0.0266,-0.0076,-0.0742,-0.2869,-0.0933,-0.0262,0.0404,-0.0242,-0.1142,0.0148,-0.1405,-0.0453,0.0232,0.1035,-0.0468,-0.0882,0.1733,-0.0007,-0.1822,0.0615,0.0153,0.2264,0.2437,0.0917,0.0093,-0.1546,0.125,-0.2455,0.0259,0.1532,0.0568,0.0825,-0.0065,-0.1104,0.0546,0.0797,-0.1192,0.0222,0.1476,-0.126,0.0002,-0.0803,0.2371,0.1215,-0.1368,-0.1367,0.1167,-0.1272,-0.142,-0.0553,-0.1556,-0.1395,-0.3004,-0.0055,0.3907,0.1258,-0.1839,0.0254,-0.0449,0.0328,0.1861,0.1375,-0.0722,-0.0147,-0.0902,0.0046,0.2433,-0.0935,-0.0493,0.211,0.0127,0.1075,0.0356,0.0222,-0.0562,0.0387,-0.1555,0.0268,0.0544,-0.0434,0.0286,0.1664,-0.089,0.137,-0.0414,0.0542,0.0453,-0.0348,-0.1257,-0.069,0.101,-0.1401,0.1707,0.2283,0.0976,0.0858,0.1733,0.1074,0.0199,0.0641,-0.2363,-0.0277,0.102,0.0457,0.076,0.0471],
-"p2_1.jpg":[-0.0391,0.1538,-0.009,0.0054,-0.044,-0.0562,-0.0702,-0.1308,0.0583,-0.0469,0.2553,-0.0614,-0.2046,-0.1536,-0.0044,0.1448,-0.2448,-0.1212,-0.0805,0.0374,0.0763,0.0193,0.0376,-0.0435,-0.0088,-0.3646,-0.0702,-0.0769,0.0424,-0.0287,-0.009,0.0759,-0.1765,-0.0697,0.0728,0.0564,-0.0433,-0.0394,0.1723,-0.0256,-0.1826,0.0314,0.0778,0.2307,0.2285,0.0503,-0.0024,-0.1329,0.0867,-0.128,0.0041,0.1784,0.0905,0.1194,0.0474,-0.1236,0.0577,0.0433,-0.1611,-0.0767,0.0638,-0.0443,-0.0101,-0.0779,0.1896,0.051,-0.04,-0.2335,0.1497,-0.1543,-0.1415,0.0636,-0.1278,-0.1348,-0.268,-0.0311,0.2954,0.0804,-0.1702,0.0521,0.0077,-0.1027,0.0912,0.0998,-0.0379,0.0266,-0.0957,-0.0383,0.2075,-0.0635,-0.0324,0.1912,-0.0212,0.0118,0.0985,-0.0332,-0.0175,0.0657,-0.2,-0.061,0.0119,-0.1117,-0.0441,0.1165,-0.1167,0.0837,-0.0114,0.0519,-0.011,-0.0549,-0.0611,-0.0315,0.124,-0.2005,0.2432,0.1491,0.0751,0.0834,0.0838,0.1072,-0.043,-0.0324,-0.228,-0.0694,0.0486,0.0426,0.0119,-0.0006],
-"p2_2.jpg":[-0.0348,0.1318,-0.0227,-0.0136,-0.0608,-0.0702,-0.0774,-0.1774,0.1198,-0.0798,0.2335,-0.0906,-0.1784,-0.1442,-0.04,0.1626,-0.2532,-0.1568,-0.0353,-0.0063,0.0724,0.0155,0.0516,0.0051,-0.0188,-0.3482,-0.1053,-0.0715,0.0665,-0.0505,0.009,0.0582,-0.1985,-0.0707,0.0607,0.0773,-0.0261,-0.047,0.181,-0.0733,-0.1723,0.0427,0.0954,0.2286,0.2044,0.0451,-0.0029,-0.167,0.0819,-0.0631,0.0318,0.1709,0.0862,0.0984,0.0359,-0.1033,0.0291,0.1075,-0.1204,-0.0155,0.0877,-0.0325,-0.0107,-0.0735,0.2133,0.0239,-0.0595,-0.2393,0.16,-0.1476,-0.1506,0.0783,-0.1355,-0.1224,-0.2868,-0.0419,0.3618,0.0159,-0.1624,0.0745,0.023,-0.0812,0.0975,0.1299,-0.0273,-0.0079,-0.0995,-0.0072,0.2245,-0.0419,-0.0577,0.1565,-0.0393,0.032,0.0649,0.0104,-0.0087,0.0896,-0.1669,-0.0392,0.0278,-0.0773,-0.067,0.1179,-0.1064,0.0935,0.018,0.0553,-0.0009,0.0006,-0.075,-0.0317,0.1482,-0.2474,0.2686,0.1443,0.0729,0.0916,0.0455,0.1347,-0.0166,-0.0348,-0.2313,-0.0543,0.0343,0.0096,0.0538,0.0317],
-"p2_3.jpg":[-0.0693,0.1659,0.0573,-0.0203,-0.0499,-0.0752,-0.0993,-0.1348,0.0791,-0.0762,0.2561,-0.1061,-0.2337,-0.1329,-0.0346,0.1632,-0.2613,-0.1376,-0.0409,0.0029,0.1046,0.0333,0.032,-0.0019,0.0045,-0.3638,-0.0838,-0.0747,0.0881,-0.0568,-0.051,0.0059,-0.1743,-0.0654,0.0647,0.0873,0.0119,-0.0463,0.1805,-0.0668,-0.1934,0.0411,0.0526,0.2388,0.223,0.0879,-0.0265,-0.157,0.0938,-0.0814,0.0753,0.2065,0.1235,0.0733,0.0116,-0.1193,0.0057,0.1357,-0.1893,-0.0396,0.1235,-0.0555,-0.0273,-0.1033,0.1933,0.0775,-0.1004,-0.264,0.155,-0.1716,-0.1426,0.0603,-0.1481,-0.0719,-0.2843,-0.0473,0.3174,0.0141,-0.1892,0.0081,0.0047,-0.0749,0.0852,0.122,-0.0566,-0.0131,-0.0901,-0.0307,0.1787,-0.0229,-0.0367,0.1532,-0.0427,0.009,0.0535,0.0152,-0.0428,0.0539,-0.154,-0.0529,0.0026,-0.0936,-0.071,0.146,-0.1511,0.1043,-0.0201,0.0577,0.014,-0.0485,-0.0551,-0.0318,0.1684,-0.2163,0.2458,0.167,0.0905,0.0664,0.051,0.1195,-0.0229,-0.0445,-0.2819,-0.0731,0.046,-0.0219,0.0738,0.0091],
-"p3_1.jpg":[-0.1006,0.1277,0.0621,-0.1239,-0.1164,-0.0204,-0.1035,-0.0905,0.1512,-0.1247,0.2233,-0.0098,-0.2318,-0.0275,-0.0341,0.2114,-0.241,-0.1053,-0.0291,0.0253,0.0784,0.0707,0.0791,0.0633,-0.1025,-0.3422,-0.0407,-0.0009,-0.0121,-0.0259,-0.0246,0.0713,-0.1716,0.0095,0.0456,0.1446,-0.0177,-0.0694,0.1453,-0.0016,-0.3124,0.0258,0.0516,0.2532,0.2148,0.0035,0.0036,-0.1685,0.1524,-0.2275,0.0621,0.1584,0.0111,0.0423,0.0189,-0.1006,0.0204,0.1431,-0.0959,-0.0594,0.1255,-0.0367,0.0395,-0.1759,0.1974,0.0753,-0.1643,-0.2025,0.0597,-0.1238,-0.132,0.1089,-0.1674,-0.1617,-0.3161,0.0097,0.3508,0.1027,-0.1359,0.036,-0.0133,-0.0165,0.0856,0.2087,0.0096,0.0284,-0.061,0.0155,0.2474,-0.0799,-0.0254,0.2599,0.0124,0.0724,-0.0052,0.0776,-0.0894,0.0694,-0.1784,0.0035,-0.0078,-0.0149,-0.013,0.148,-0.1547,0.1542,-0.0164,0.055,0.0859,0.0247,-0.0765,-0.1254,0.0986,-0.1961,0.1854,0.1679,0.1094,0.0945,0.1224,0.1285,-0.0099,0.0157,-0.1718,-0.0059,0.1162,-0.0402,0.0584,-0.0082],
-"p3_2.jpg":[-0.1028,0.1189,0.0348,-0.108,-0.1222,-0.0522,-0.1188,-0.1015,0.1451,-0.1017,0.1737,-0.0839,-0.1901,-0.0396,-0.0334,0.1816,-0.1693,-0.1136,-0.0714,0.0184,0.0117,0.0209,0.0074,0.0975,-0.0995,-0.3652,-0.0289,-0.0242,-0.0461,0.0011,-0.0122,0.077,-0.1562,-0.0744,0.0593,0.1599,-0.0381,-0.0611,0.1235,-0.0238,-0.3083,0.0361,0.042,0.2381,0.1657,0.0541,0.0602,-0.1669,0.1632,-0.1604,0.024,0.1516,0.0193,0.0127,0.0376,-0.1339,0.0458,0.1599,-0.1507,-0.0628,0.1065,-0.0235,-0.0171,-0.1866,0.1819,0.1003,-0.1198,-0.2131,0.1386,-0.1504,-0.1152,0.0935,-0.1176,-0.1855,-0.3326,-0.0065,0.3514,0.1626,-0.1496,0.0379,0.0109,0.0081,0.0731,0.1865,-0.0212,0.0612,-0.0293,-0.0533,0.1982,0.0124,-0.0329,0.1781,0.0286,0.0327,0.0168,0.0199,-0.1332,0.0591,-0.1719,-0.0234,0.0258,-0.0013,0.0157,0.125,-0.1776,0.2139,-0.0354,0.055,0.0393,0.0596,-0.0249,-0.0682,0.1443,-0.1974,0.1345,0.1572,0.1236,0.1321,0.144,0.0926,-0.0153,0.0293,-0.2287,-0.0632,0.0768,-0.0722,0.1014,0.0241],
-"p3_3.jpg":[-0.0768,0.1044,0.0217,-0.1168,-0.115,-0.0372,-0.0662,-0.1173,0.1584,-0.1333,0.2002,-0.0848,-0.2485,-0.0345,-0.0486,0.2165,-0.1805,-0.1214,-0.0676,0.0312,0.0801,0.0446,0.0786,0.0685,-0.0699,-0.3465,-0.0574,0.0072,-0.0525,-0.041,-0.0055,0.112,-0.1572,-0.0335,0.0379,0.1083,-0.0143,-0.0703,0.1398,0.0126,-0.3053,0.0117,0.0569,0.2483,0.1859,0.0128,0.0153,-0.1865,0.1104,-0.2123,-0.0029,0.131,0.017,0.02,0.0088,-0.1213,0.0401,0.0909,-0.0935,-0.0711,0.112,-0.0161,-0.0197,-0.1803,0.1806,0.0479,-0.1447,-0.1789,0.0591,-0.1419,-0.1111,0.0936,-0.1585,-0.1952,-0.2991,-0.0463,0.3639,0.1114,-0.1589,0.0633,-0.0068,0.015,0.0873,0.2049,-0.0037,0.0964,-0.0506,-0.0029,0.2045,-0.0948,-0.0398,0.2677,0.0249,0.0941,0.0266,0.0288,-0.0458,0.0638,-0.1924,0.0012,-0.0056,-0.0247,-0.013,0.0854,-0.1561,0.1715,0.0026,0.0651,0.0557,0.0243,-0.0715,-0.0988,0.1202,-0.2011,0.0982,0.1958,0.0952,0.1103,0.1458,0.1271,-0.0019,0.0378,-0.1838,0.005,0.116,-0.04,0.0505,-0.0072],
-"p4_1.jpg":[-0.0528,0.0941,0.101,-0.0584,-0.0919,-0.0118,-0.1197,-0.1529,0.105,-0.1743,0.2468,-0.1312,-0.1845,-0.024,-0.0354,0.2321,-0.1824,-0.1757,-0.033,-0.0256,0.0097,0.0137,-0.0079,0.048,-0.1478,-0.329,-0.083,-0.006,0.0124,0.003,-0.1139,0.0528,-0.1457,-0.0046,0.1141,0.1851,-0.018,-0.0664,0.1493,0.0231,-0.2616,0.0627,0.0604,0.2644,0.1981,0.0538,0.0048,-0.1699,0.1461,-0.1762,0.0653,0.1548,0.0911,0.0679,0.0186,-0.1033,0.0358,0.1726,-0.1752,-0.0458,0.1299,-0.0762,0.0402,-0.1192,0.2545,0.1642,-0.1339,-0.206,0.1514,-0.1455,-0.1296,0.0226,-0.1161,-0.1242,-0.3357,-0.0358,0.3734,0.1134,-0.2162,0.0524,0.0287,0.0104,0.1505,0.1854,-0.0307,0.0441,-0.0612,-0.0721,0.2535,-0.0394,-0.0174,0.174,-0.0149,0.0404,0.0857,0.0295,-0.1285,-0.0014,-0.1872,-0.0724,-0.0888,0.0055,0.0053,0.1358,-0.1824,0.1974,-0.0361,0.0116,0.0056,0.025,-0.0191,-0.0692,0.1168,-0.2627,0.1195,0.139,0.0871,0.1282,0.1336,0.1019,-0.0236,0.0119,-0.1868,-0.0593,0.0515,-0.0613,0.1142,0.033],
-"p4_2.jpg":[-0.0795,0.0387,0.0891,-0.0468,-0.1122,-0.0229,-0.0765,-0.1124,0.0668,-0.0928,0.1887,-0.1064,-0.1722,-0.0762,-0.0631,0.2108,-0.1898,-0.1228,-0.0354,0.0233,0.0665,0.0365,-0.0235,0.0186,-0.1107,-0.3218,-0.0571,-0.0116,0.0261,-0.0052,-0.0925,0.0664,-0.1706,-0.0357,0.102,0.1871,-0.0376,-0.0807,0.1212,0.0015,-0.2364,0.0732,0.091,0.2026,0.1613,0.0259,0.0088,-0.176,0.1175,-0.1624,0.0138,0.1626,0.0811,0.0806,0.0164,-0.0891,0.0405,0.1679,-0.1726,0.0191,0.1067,-0.0675,-0.009,-0.1501,0.1595,0.106,-0.0894,-0.2453,0.166,-0.1372,-0.1346,0.0454,-0.0915,-0.1375,-0.2624,-0.0435,0.3325,0.1172,-0.2164,0.0423,-0.024,-0.0247,0.1214,0.122,0.0226,0.0256,-0.0591,-0.057,0.2403,-0.0394,0.0411,0.1842,0.0238,0.0232,0.0469,-0.0251,-0.0984,0.0644,-0.1673,-0.0815,-0.0204,-0.084,0.0428,0.1208,-0.1631,0.1722,-0.0128,0.0315,0.0759,0.0073,-0.0671,-0.0375,0.1482,-0.2228,0.2094,0.1567,0.1004,0.083,0.1301,0.1339,-0.0224,-0.0108,-0.2005,-0.043,0.0488,-0.0762,0.0527,0.0232],
-"p4_3.jpg":[-0.08,0.1,0.087,-0.0691,-0.0991,-0.0276,-0.1243,-0.1218,0.1117,-0.1152,0.2025,-0.1063,-0.2237,-0.0725,-0.0485,0.2262,-0.1911,-0.1431,-0.0609,0.014,0.0892,0.0419,0.0296,0.0078,-0.1361,-0.3497,-0.0885,0.0206,-0.0006,-0.0115,-0.0903,0.0218,-0.188,-0.0487,0.108,0.2149,-0.0307,-0.085,0.1097,-0.0092,-0.2495,0.0596,0.0837,0.21,0.224,0.0505,0.0018,-0.1739,0.091,-0.1622,0.0339,0.1575,0.0629,0.0752,0.0318,-0.0674,0.0334,0.2271,-0.1666,-0.0501,0.121,-0.0841,-0.0272,-0.1378,0.166,0.1045,-0.1169,-0.246,0.1214,-0.1649,-0.1112,0.0645,-0.0981,-0.1393,-0.2986,-0.0743,0.3431,0.0916,-0.2179,0.0424,0.017,0.0056,0.1345,0.1166,0.023,0.042,-0.0885,-0.0483,0.2512,-0.0564,0.0298,0.2081,0.019,0.0208,0.069,0.006,-0.0789,0.028,-0.1798,-0.0729,-0.0357,-0.0541,-0.0162,0.0758,-0.1534,0.1498,0.0005,0.0347,0.0463,-0.0422,-0.0705,-0.0684,0.1647,-0.2618,0.146,0.1893,0.0517,0.1044,0.1261,0.1366,-0.0223,-0.0068,-0.1913,-0.0474,0.0433,-0.0597,0.0958,0.0013],
-"p5_1.jpg":[-0.0186,0.0276,0.1529,-0.0821,-0.1125,-0.0326,-0.055,-0.0972,0.1697,-0.2143,0.1281,-0.0583,-0.1326,0.0521,-0.0706,0.1863,-0.0995,-0.1923,-0.0472,-0.0199,0.0745,0.1497,-0.0859,0.0093,-0.1267,-0.2995,-0.0405,-0.0785,0.0089,0.0179,-0.0246,0.0604,-0.1965,-0.0086,0.0497,0.0861,-0.021,-0.0755,0.1915,0.0555,-0.2942,0.0157,0.0696,0.2015,0.1629,-0.0025,0.0185,-0.1486,0.1333,-0.2486,0.0326,0.1171,0.1334,0.1031,0.0494,-0.1635,0.0532,0.0868,-0.2267,0.0615,0.0699,-0.02,-0.0067,-0.0545,0.1902,0.0516,-0.0795,-0.1639,0.1877,-0.2045,-0.1285,0.064,-0.1195,-0.162,-0.3108,-0.0264,0.3589,0.1735,-0.2207,0.0553,0.0196,0.0218,0.1231,0.1149,0.0033,0.0392,0.0036,-0.0086,0.2531,-0.0371,-0.0372,0.2044,0.0061,0.0084,-0.0055,0.0225,-0.0722,-0.0006,-0.1817,-0.0524,0.0049,0.062,0.0164,0.2135,-0.2274,0.2076,-0.0791,-0.0721,-0.0059,0.0486,-0.0816,-0.0451,0.1632,-0.1029,0.1443,0.1565,0.0182,0.1189,0.0971,0.0394,0.003,-0.0198,-0.2587,-0.0888,0.0895,-0.0609,0.0716,0.04],
-"p5_2.jpg":[-0.0081,-0.0011,0.0579,-0.0841,-0.0674,-0.016,-0.0934,-0.0209,0.1546,-0.1235,0.1307,-0.0765,-0.1723,0.0389,-0.0548,0.1731,-0.1788,-0.1562,-0.0594,0.0167,0.0992,0.1185,-0.0504,0.0599,-0.1303,-0.282,-0.0613,-0.094,0.0793,-0.065,-0.0823,0.0454,-0.1603,-0.0069,0.1085,0.1646,0.0239,-0.0922,0.1607,0.0451,-0.2662,0.0623,0.0142,0.2174,0.1766,0.0056,0.0035,-0.1674,0.1442,-0.1929,0.0636,0.1448,0.1179,0.1315,0.0384,-0.1246,0.0771,0.1046,-0.1963,0.0095,0.0598,-0.0267,0.072,-0.0421,0.137,-0.0012,-0.0798,-0.2427,0.1105,-0.1909,-0.0948,0.1405,-0.1227,-0.1128,-0.2727,-0.0328,0.3912,0.1108,-0.1927,0.1175,-0.0096,-0.0767,0.1072,0.1324,0.0228,0.07,-0.0522,0.0482,0.2578,-0.0779,0.0108,0.1597,0.0024,0.0584,0.0391,0.042,-0.0699,0.0275,-0.0912,-0.0572,0.0067,0.0506,0.0071,0.1441,-0.1571,0.1651,-0.0378,-0.047,0.0124,0.041,-0.0626,-0.0763,0.1604,-0.2194,0.1378,0.1498,0.0629,0.054,0.0289,0.0712,-0.007,-0.0118,-0.2259,-0.0249,0.0642,0.002,0.0451,-0.0051],
-"p5_3.jpg":[0.0104,0.0611,0.0964,-0.061,-0.1035,0.0032,-0.0858,-0.0753,0.1387,-0.1235,0.1387,-0.0518,-0.1773,0.0033,-0.0312,0.1803,-0.1458,-0.186,-0.0647,0.0134,0.0982,0.1403,-0.0646,0.0015,-0.1471,-0.3114,-0.0414,-0.0731,0.0283,-0.0795,-0.0755,0.025,-0.1706,-0.0282,0.0852,0.1333,-0.0242,-0.1159,0.1594,0.0701,-0.2686,0.0829,0.0351,0.2225,0.1999,-0.0065,0.031,-0.1776,0.165,-0.2402,-0.0069,0.1446,0.1053,0.1365,0.0053,-0.1282,0.0486,0.0892,-0.2194,0.012,0.0763,-0.0359,0.0155,-0.0837,0.1498,-0.0062,-0.0982,-0.184,0.0891,-0.1952,-0.1383,0.078,-0.126,-0.1601,-0.3102,-0.0205,0.4112,0.1514,-0.2228,0.0765,-0.014,-0.0103,0.0885,0.1347,0.0274,0.0831,-0.0359,0.0325,0.2726,-0.0809,0.0155,0.2096,0.0323,0.1048,0.0241,0.0405,-0.0631,0.0063,-0.1207,-0.0499,-0.0274,0.0311,0.0454,0.1716,-0.1767,0.2273,-0.0299,-0.0288,0.0185,0.0255,-0.0392,-0.0735,0.1545,-0.1963,0.107,0.2035,0.0496,0.0897,0.0633,0.0697,-0.0392,0.0112,-0.2441,-0.0463,0.054,0.0005,0.0368,0.007]
-};
+// 内置人脸特征库（256 人 / 289 张照片）：已提前离线算好，存放在 assets/pre_desc.js，页面顶部 <script> 标签加载。
 
 // ===== 人机对战认脸游戏 =====
 const gameTotal=8,THRESH=0.5; // THRESH：AI 判断同一人的距离门槛，与本站检索阈值一致
@@ -784,23 +986,19 @@ async function ensurePool(){
       for(const p of PEOPLE){
         for(const f of p.files){
           const d=PRE_DESC[f];
-          if(d)lib.push({label:p.label,desc:d,pic:FACE_BASE+f});
+          if(d)lib.push({label:p.label,desc:d,pic:p.dir+f});
         }
       }
       if(!lib.length)throw Error("内置特征库为空");
       buildPoolFromLib();
-      $("funStatus").textContent="嘉宾人脸库已就绪（内置特征 "+lib.length+" 个，无需等待）";
+      $("funStatus").textContent="名人特征库已就绪（内置特征 "+lib.length+" 个，无需等待）";
       $("gameStatus").textContent="题库已就绪（内置 "+pool.same.length+" 组同一人 + "+pool.diff.length+" 组不同人），点“开始挑战”直接开玩";
       $("gameNext").disabled=false;
       poolBusy=false;
       return;
     }
-    // 兜底路径：万一内置特征不可用，按老办法先下模型、再逐张建库
-    await ensureLib();
-    buildPoolFromLib();
-    $("gameStatus").textContent="题目已就绪（"+pool.same.length+" 组同一人 + "+pool.diff.length+" 组不同人），点“开始挑战”";
-    $("gameNext").disabled=false;
-    poolBusy=false;
+    // 兜底提示：内置特征库理论上总是可用；走到这里说明 assets/pre_desc.js 加载失败
+    throw Error("内置特征库没加载出来，请刷新页面重试（assets/pre_desc.js 加载失败）。");
   }catch(e){
     poolBusy=false;
     $("gameStatus").textContent="题目准备失败，请刷新重试";
