@@ -216,11 +216,33 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 </article>
 </div>
 <div class="panel" id="gamePanel">
-<div class="grid">
+<div class="grid" style="grid-template-columns:1.25fr .75fr">
 <article class="card section"><div class="head"><div><span class="kicker">GAME</span><h2>你和 AI，谁更会认脸？</h2><p>每一题给你看两张脸，你先猜"同一人 / 不同人"，AI 再用特征距离给出它的判断（距离 ≤ 0.50 判同一人）。共 8 题，由易到难。</p></div><span class="count" id="gameRound">尚未开始</span></div>
 <div class="expBox low" style="margin-bottom:10px"><b>🎯 怎么玩</b><ul><li>题库特征已直接内置在网页里，<b>打开即可开玩，不用等模型下载</b>；模型会在你答题时于后台悄悄更新</li><li>题目全部来自内置名人库的真实照片，同一人/不同人各占一半</li><li>你先作答，AI 的答案和特征距离会当场揭晓，并累计双方比分</li></ul></div>
 <div class="expBox high"><b>💡 这个游戏想让你发现什么</b><ul><li>人容易被发型、眼镜、背景、表情干扰，AI 完全不看这些，只看五官结构</li><li>但"撞脸"的两个人（特征距离很近）AI 反而会犯错——这正是上次实验里"距离 0.395 的困难陌生人"现象的重演</li></ul></div>
 <p class="expNote">设计说明：题目按特征距离分了三档难度（简单/中等/困难），困难题专挑"人眼好判、AI 犹豫"或"AI 轻松、人眼误判"的照片对——玩几轮你就能亲身体会人和 AI 各自的盲区。</p></article>
+<div class="sideCol">
+<article class="card section"><div class="head"><div><span class="kicker">SCOREBOARD</span><h2>实时比分</h2><p>每答完一题自动更新，谁答对的题多谁赢下这一局。</p></div></div>
+<div class="sbScore">
+  <div class="sbSide"><b>🧑 你</b><span class="sbNum" id="sbHuman">0</span></div>
+  <span class="sbVs">VS</span>
+  <div class="sbSide"><b>🤖 AI</b><span class="sbNum" id="sbAIScore">0</span></div>
+</div>
+<div class="sbMeta"><span id="sbRound">还没开局</span><span id="sbAcc">答对率 —</span></div>
+<div class="sbTrack"><i id="sbFill"></i></div>
+</article>
+<article class="card section"><div class="head"><div><span class="kicker">LIBRARY</span><h2>名人题库有多大？</h2><p>特征已提前算好内置在网页里，打开即玩、离线也能玩。</p></div></div>
+<div class="libStats">
+  <div><b>251</b><span>位中国名人</span></div>
+  <div><b>289</b><span>张对照照片</span></div>
+  <div><b>4.1万</b><span>组不同人考题</span></div>
+</div>
+<ul class="libCats">
+  <li><b>56</b> 演员</li><li><b>38</b> 女演员</li><li><b>40</b> 歌手</li><li><b>26</b> 运动员</li><li><b>21</b> 作家</li><li><b>17</b> 科学家</li><li><b>12</b> 企业家</li><li><b>12</b> 艺术家</li><li><b>12</b> 近代文化名人</li><li><b>9</b> 导演</li><li><b>8</b> 主持人</li>
+</ul>
+<p class="expNote">照片来自百度百科词条头图及公开网络图片，仅用于教学演示。</p>
+</article>
+</div>
 </div>
 <div class="card controls"><div class="threshold"><span class="help" id="gameStatus">题库已内置在网页里，打开就能玩；识别模型会在后台自动下载，不用等它</span></div><button class="primary" id="gameNext" disabled><span>开始挑战</span></button></div>
 <article class="card section" id="gameQ" style="display:none">
@@ -251,10 +273,28 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 @media(max-width:700px){.duoGrid{grid-template-columns:1fr}}
 #duoCardImg{max-width:100%;border:1px solid var(--line);border-radius:14px;display:none;margin-top:12px}
 #duoCard{display:none}
+/* ===== 对战/有缘脸右侧栏 ===== */
+.sideCol{display:grid;gap:15px;align-content:start}
+.sbScore{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:4px 0 12px}
+.sbScore .sbSide{text-align:center}
+.sbScore .sbSide b{display:block;font-size:10px;color:var(--muted);margin-bottom:2px}
+.sbScore .sbNum{font-size:32px;font-weight:750;letter-spacing:-.04em}
+.sbScore .sbVs{font-size:11px;font-weight:800;color:#9aa39e}
+.sbMeta{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-bottom:7px}
+.sbTrack{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.sbTrack i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:.35s}
+.libStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.libStats div{padding:11px 6px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.5);text-align:center}
+.libStats b{display:block;font-size:20px;letter-spacing:-.03em}
+.libStats span{color:var(--muted);font-size:9px}
+.libCats{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.libCats li{padding:5px 9px;border-radius:99px;background:var(--soft);font-size:10px}
+.libCats li b{color:var(--green)}
+@media(max-width:900px){.panel .grid[style]{grid-template-columns:1fr !important}}
 </style>
 <!-- ===== 双人有缘脸面板 ===== -->
 <div class="panel" id="duoPanel">
-<div class="grid">
+<div class="grid" style="grid-template-columns:1.25fr .75fr">
 <article class="card section"><div class="head"><div><span class="kicker">DUO</span><h2>双人对决：我们有缘脸吗？</h2><p>两个人各拍一张照，AI 算出两张脸的“缘分距离”——它衡量的是五官结构的相似程度，脸越像、距离越近。结果可生成分享卡片。</p></div></div>
 <div class="expBox low" style="margin-bottom:10px"><b>💡 玩之前先说清楚</b><ul><li>结果纯属娱乐：<b>缘分距离只说明“长得像不像”，和关系好不好、性格合不合没有任何关系</b></li><li>本站实验里，长得像的陌生人最近测到过 0.395——距离近也可能只是“撞脸”</li><li>照片全部本地处理；分享卡片由你的浏览器现场绘制，不经过任何服务器</li></ul></div>
 <div class="duoGrid">
@@ -263,7 +303,7 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 </div>
 <div class="threshold" style="margin-top:12px"><span class="help" id="duoStatus">两张照片就绪后开始测算；识别模型首次使用会自动下载</span></div>
 <button class="primary" id="duoBtn" disabled><span>测缘分距离</span></button>
-</div>
+</article>
 <article class="card section" id="duoOut" style="display:none"><div class="head"><div><span class="kicker">RESULT</span><h2>缘分结果</h2><p>距离衡量五官结构的相似度，仅供娱乐，不构成对任何人的评价。</p></div></div>
 <div class="gameVerdict" id="duoVerdict"></div>
 <div class="gameAI" id="duoDetail"></div>
@@ -271,6 +311,19 @@ h1 span{background:linear-gradient(100deg,#0ea5e9,#38bdf8 40%,#4ecb71 75%,#22c55
 <img id="duoCardImg" alt="缘分卡片预览">
 <div class="camBtns" style="margin-top:10px"><button class="primary" id="duoSave" type="button" style="display:none"><span>保存分享卡片</span></button></div>
 </article>
+<article class="card section" style="align-self:start"><div class="head"><div><span class="kicker">GUIDE</span><h2>缘分六档对照表</h2><p>距离越近越"像"。测完后对照看看，你们落在哪一档。</p></div></div>
+<table class="expTable"><tr><th>特征距离</th><th>档位</th></tr>
+<tr><td class="num">≤ 0.30</td><td>💞 缘分爆表</td></tr>
+<tr><td class="num">0.30 ~ 0.38</td><td>💖 心有灵犀</td></tr>
+<tr><td class="num">0.38 ~ 0.46</td><td>😄 有眼缘</td></tr>
+<tr><td class="num">0.46 ~ 0.55</td><td>🤝 点头之交</td></tr>
+<tr><td class="num">0.55 ~ 0.65</td><td>🌍 各自精彩</td></tr>
+<tr><td class="num">＞ 0.65</td><td>🌌 两个星系</td></tr>
+</table>
+<div class="expBox low" style="margin-top:12px"><b>🔍 这个距离是怎么算出来的？</b><p style="margin:6px 0 0">AI 把每张脸浓缩成 128 个数字（特征向量），两张脸的距离就是这 128 个数字差值的综合。"两张脸核对"页里的黑盒拆解卡，可以把这 128 个维度逐个画出来看——别处可看不到这种透明度。</p></div>
+<p class="expNote">测完会现场绘制一张可保存的缘分卡片，点击"保存分享卡片"即可带走。</p>
+</article>
+</div>
 </div>
 </main>
 <footer class="footer"><div class="wrap foot"><span>识别引擎：<a href="https://github.com/vladmandic/face-api" target="_blank" rel="noopener">FaceAPI</a> · MIT · 识别模型首次使用需联网下载；题库特征已内置，离线也能玩。</span><span>名人库照片来自百度百科词条头图及公开网络图片，仅用于教学演示；请只处理你有权使用的照片。 · <a href="index.html">返回作业目录</a></span></div></footer>
@@ -527,12 +580,12 @@ const PEOPLE=[
  {key:"c189",label:"谢娜（主持人）",dir:"assets/celebs/",files:["c189.jpg"]},
  {key:"c190",label:"华少（主持人）",dir:"assets/celebs/",files:["c190.jpg"]},
  {key:"c191",label:"孟非（主持人）",dir:"assets/celebs/",files:["c191.jpg"]},
- {key:"c192",label:"郭德纲（喜剧）",dir:"assets/celebs/",files:["c192.jpg"]},
- {key:"c194",label:"岳云鹏（喜剧）",dir:"assets/celebs/",files:["c194.jpg"]},
- {key:"c195",label:"郭麒麟（喜剧）",dir:"assets/celebs/",files:["c195.jpg"]},
- {key:"c197",label:"宋丹丹（喜剧）",dir:"assets/celebs/",files:["c197.jpg"]},
- {key:"c198",label:"潘长江（喜剧）",dir:"assets/celebs/",files:["c198.jpg"]},
- {key:"c199",label:"郭冬临（喜剧）",dir:"assets/celebs/",files:["c199.jpg"]},
+ {key:"c192",label:"郭德纲（演员）",dir:"assets/celebs/",files:["c192.jpg"]},
+ {key:"c194",label:"岳云鹏（演员）",dir:"assets/celebs/",files:["c194.jpg"]},
+ {key:"c195",label:"郭麒麟（演员）",dir:"assets/celebs/",files:["c195.jpg"]},
+ {key:"c197",label:"宋丹丹（演员）",dir:"assets/celebs/",files:["c197.jpg"]},
+ {key:"c198",label:"潘长江（演员）",dir:"assets/celebs/",files:["c198.jpg"]},
+ {key:"c199",label:"郭冬临（演员）",dir:"assets/celebs/",files:["c199.jpg"]},
  {key:"c200",label:"姚明（运动员）",dir:"assets/celebs/",files:["c200.jpg","c200_2.jpg","c200_3.jpg"]},
  {key:"c201",label:"刘翔（运动员）",dir:"assets/celebs/",files:["c201.jpg"]},
  {key:"c202",label:"李娜（运动员）",dir:"assets/celebs/",files:["c202.jpg"]},
@@ -630,21 +683,21 @@ const PEOPLE=[
  {key:"c311",label:"傅雷（近代文化名人）",dir:"assets/celebs/",files:["c311.jpg"]},
  {key:"c312",label:"闻一多（近代文化名人）",dir:"assets/celebs/",files:["c312.jpg"]},
  {key:"c313",label:"丰子恺（近代文化名人）",dir:"assets/celebs/",files:["c313.jpg"]},
- {key:"c314",label:"刘德华（补抓）",dir:"assets/celebs/",files:["c314.jpg"]},
- {key:"c315",label:"周润发（补抓）",dir:"assets/celebs/",files:["c315.jpg"]},
- {key:"c317",label:"刘烨（补抓）",dir:"assets/celebs/",files:["c317.jpg"]},
- {key:"c319",label:"李现（补抓）",dir:"assets/celebs/",files:["c319.jpg"]},
- {key:"c320",label:"张若昀（补抓）",dir:"assets/celebs/",files:["c320.jpg"]},
- {key:"c321",label:"赵丽颖（补抓）",dir:"assets/celebs/",files:["c321.jpg"]},
- {key:"c322",label:"谭松韵（补抓）",dir:"assets/celebs/",files:["c322.jpg"]},
- {key:"c323",label:"邓紫棋（补抓）",dir:"assets/celebs/",files:["c323.jpg","c323_2.jpg","c323_3.jpg"]},
- {key:"c324",label:"陈信宏（补抓）",dir:"assets/celebs/",files:["c324.jpg"]},
- {key:"c325",label:"刘欢（补抓）",dir:"assets/celebs/",files:["c325.jpg"]},
- {key:"c326",label:"梁静茹（补抓）",dir:"assets/celebs/",files:["c326.jpg"]},
- {key:"c330",label:"赵本山（补抓）",dir:"assets/celebs/",files:["c330.jpg"]},
- {key:"c331",label:"武磊（补抓）",dir:"assets/celebs/",files:["c331.jpg"]},
- {key:"c332",label:"钱学森（补抓）",dir:"assets/celebs/",files:["c332.jpg"]},
- {key:"c333",label:"邓稼先（补抓）",dir:"assets/celebs/",files:["c333.jpg"]}
+ {key:"c314",label:"刘德华（演员）",dir:"assets/celebs/",files:["c314.jpg"]},
+ {key:"c315",label:"周润发（演员）",dir:"assets/celebs/",files:["c315.jpg"]},
+ {key:"c317",label:"刘烨（演员）",dir:"assets/celebs/",files:["c317.jpg"]},
+ {key:"c319",label:"李现（演员）",dir:"assets/celebs/",files:["c319.jpg"]},
+ {key:"c320",label:"张若昀（演员）",dir:"assets/celebs/",files:["c320.jpg"]},
+ {key:"c321",label:"赵丽颖（演员）",dir:"assets/celebs/",files:["c321.jpg"]},
+ {key:"c322",label:"谭松韵（演员）",dir:"assets/celebs/",files:["c322.jpg"]},
+ {key:"c323",label:"邓紫棋（歌手）",dir:"assets/celebs/",files:["c323.jpg","c323_2.jpg","c323_3.jpg"]},
+ {key:"c324",label:"陈信宏（歌手）",dir:"assets/celebs/",files:["c324.jpg"]},
+ {key:"c325",label:"刘欢（歌手）",dir:"assets/celebs/",files:["c325.jpg"]},
+ {key:"c326",label:"梁静茹（歌手）",dir:"assets/celebs/",files:["c326.jpg"]},
+ {key:"c330",label:"赵本山（演员）",dir:"assets/celebs/",files:["c330.jpg"]},
+ {key:"c331",label:"武磊（运动员）",dir:"assets/celebs/",files:["c331.jpg"]},
+ {key:"c332",label:"钱学森（科学家）",dir:"assets/celebs/",files:["c332.jpg"]},
+ {key:"c333",label:"邓稼先（科学家）",dir:"assets/celebs/",files:["c333.jpg"]}
 ];
 // 表情对应的表情符号
 const EMO={neutral:"😐",happy:"😄",sad:"😢",angry:"😠",fearful:"😨",disgusted:"🤢",surprised:"😲"};
@@ -1031,11 +1084,22 @@ function buildQuestions(){
 function updateScore(){
   $("scoreHuman").textContent=gameHuman+" / "+gameHumanN;
   $("scoreAI").textContent=gameAICnt+" / "+gameAIN;
+  // 同步右侧比分板
+  if($("sbHuman")){
+    $("sbHuman").textContent=gameHuman;
+    $("sbAIScore").textContent=gameAICnt;
+    $("sbAcc").textContent="答对率 "+(gameHumanN?Math.round(gameHuman/gameHumanN*100)+"%":"—");
+  }
 }
 // 显示当前题目：两张照片、隐藏揭晓区、启用作答按钮
 function showQuestion(){
   curQ=gameQs[gameIdx];
   $("gameRound").textContent="第 "+(gameIdx+1)+"/"+gameTotal+" 题";
+  // 右侧比分板：回合进度
+  if($("sbRound")){
+    $("sbRound").textContent="第 "+(gameIdx+1)+" / "+gameTotal+" 题";
+    $("sbFill").style.width=(gameIdx/gameTotal*100)+"%";
+  }
   // 内置特征模式显示原始照片（pic），在线建库模式显示抠出来的脸（crop）
   $("gameImgA").src=curQ.a.pic||curQ.a.crop;
   $("gameImgB").src=curQ.b.pic||curQ.b.crop;
@@ -1113,6 +1177,8 @@ function showFinal(){
   $("gameQ").style.display="none";
   $("gameRound").textContent="已结束";
   $("gameFinal").style.display="block";
+  // 右侧比分板：本局完赛，进度条走满
+  if($("sbRound")){$("sbRound").textContent="本局完赛";$("sbFill").style.width="100%"}
   let t;
   if(gameHuman>gameAICnt)t="你 "+gameHuman+" : "+gameAICnt+" AI —— 你赢了！人脑对气质、表情的“整体理解”在对付简单题时更占优势。但别忘了困难题：真正难的照片对，往往是双方一起翻车。";
   else if(gameHuman<gameAICnt)t="你 "+gameHuman+" : "+gameAICnt+" AI —— AI 获胜。它不被发型、背景、光线干扰，稳定性更强；可它也会在“撞脸”上栽跟头，而人类一眼就能看穿。";
